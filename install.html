@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install MiracardiacHealth</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d9488">
+<style>body{font-family:system-ui;margin:0;padding:24px;text-align:center;background:#f0fdfa;color:#0f172a}img{width:96px;border-radius:22px}button{background:#0d9488;color:#fff;border:0;border-radius:14px;padding:16px 32px;font-size:17px;font-weight:700}p{max-width:360px;margin:16px auto;line-height:1.5}</style></head>
+<body><img src="icons/icon-192.png" alt=""><h1>MiracardiacHealth</h1><p>Doctors, pharmacy and study help on your phone.</p>
+<button id="b">Install app</button>
+<p id="h"><b>Android:</b> open in Chrome, tap ⋮, then “Install app”.<br><b>iPhone:</b> open in Safari, tap Share, then “Add to Home Screen”.</p>
+<script>let d;addEventListener('beforeinstallprompt',e=>{e.preventDefault();d=e});
+b.onclick=()=>d?d.prompt():alert('Use the steps below to install.');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
