@@ -8,6 +8,10 @@
   if (window.__mhUI) return;
   window.__mhUI = true;
 
+  window.addEventListener('load', function () {
+    var x = document.createElement('script'); x.type = 'module'; x.src = 'js/app-extras.js'; document.body.appendChild(x);
+  });
+
   window.__e = function (v) {
     return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
