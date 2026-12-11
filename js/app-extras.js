@@ -71,6 +71,18 @@ if (['', 'index.html', 'Dashboard.html', 'student-hub.html'].includes(page)) {
   img.src = study ? 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=75' : 'images/hero-design.jpg';
   if (!study) img.onclick = () => location.href = 'contact-doctor.html';
   (document.querySelector('main') || document.body).prepend(img);
+  if (!study) {
+    // Wide screens: colours sampled from the picture's edges, with the edges faded into them
+    const wrap = el('div', '');
+    wrap.className = 'mh-hero';
+    img.replaceWith(wrap); wrap.append(img);
+    img.onerror = () => wrap.remove();
+    const css = el('style', '');
+    css.textContent = `@media (min-width:640px){
+.mh-hero{width:100%;background:linear-gradient(180deg,#01224d 0%,#022350 4%,#01224d 8%,#01224d 12%,#01224d 17%,#01224d 21%,#01224d 25%,#01224d 29%,#01224f 33%,#01224f 38%,#022350 42%,#022350 46%,#01224f 50%,#01224f 54%,#022350 58%,#022350 62%,#01224f 67%,#022350 71%,#012350 75%,#022451 79%,#022451 83%,#52d9e5 88%,#73ddec 92%,#f6f6fe 96%,#f7f7fd 100%) left/50% 100% no-repeat,linear-gradient(180deg,#043a78 0%,#0a4a8c 30%,#063a74 55%,#022a5a 82%,#22e0bc 85%,#22e0bc 86%,#032a5c 88%,#032a5c 100%) right/50% 100% no-repeat}
+.mh-hero img{width:100%!important;max-width:720px!important;margin:0 auto!important;border-radius:0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 82%,transparent)}}`;
+    document.head.append(css);
+  }
 
   const nav = el('nav', 'position:fixed;left:0;right:0;bottom:0;z-index:99998;display:flex;background:#fff;border-top:1px solid #e2e8f0;padding:6px 0 calc(6px + env(safe-area-inset-bottom))');
   [['🏠','Home','Dashboard.html'],['👨‍⚕️','Doctors','doctors.html'],['💬','Chat','contact-doctor.html'],['🎓','Study','student-hub.html'],['🚨','SOS','emergency.html']].forEach(([i, t, u]) => {
