@@ -64,9 +64,12 @@ if (window.Notification?.permission === 'default') {
 
 // Friendly home screens
 if (['', 'index.html', 'Dashboard.html', 'student-hub.html'].includes(page)) {
-  const img = el('img', 'display:block;width:calc(100% - 24px);max-width:720px;height:160px;object-fit:cover;border-radius:20px;margin:12px auto');
-  img.alt = ''; img.onerror = () => img.remove();
-  img.src = 'https://images.unsplash.com/' + (page === 'student-hub.html' ? 'photo-1522202176988-66273c2fd55f' : 'photo-1576091160399-112ba8d25d1d') + '?w=900&q=75';
+  const study = page === 'student-hub.html';
+  const img = el('img', 'display:block;width:calc(100% - 24px);max-width:600px;border-radius:20px;margin:12px auto;' + (study ? 'height:160px;object-fit:cover' : 'height:auto;box-shadow:0 10px 28px #0003;cursor:pointer'));
+  img.alt = study ? '' : 'MiraCardiac: Save time, save stress. Consult a specialist doctor online.';
+  img.onerror = () => img.remove();
+  img.src = study ? 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=75' : 'images/hero-design.jpg';
+  if (!study) img.onclick = () => location.href = 'contact-doctor.html';
   (document.querySelector('main') || document.body).prepend(img);
 
   const nav = el('nav', 'position:fixed;left:0;right:0;bottom:0;z-index:99998;display:flex;background:#fff;border-top:1px solid #e2e8f0;padding:6px 0 calc(6px + env(safe-area-inset-bottom))');
