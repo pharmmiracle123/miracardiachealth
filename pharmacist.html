@@ -94,7 +94,8 @@
     <div id="panel-profile" class="tab-panel hidden">
       <form id="pharmacyForm" class="ah-card p-4 space-y-3" novalidate>
         <div>
-          <label class="lbl">Pharmacy Name *</label>
+          <label class="lbl">Business type</label><select name="businessType" class="field"><option>Community Pharmacy</option><option>Patent Medicine Store</option><option>Hospital Pharmacy</option></select>
+          <label class="lbl">Pharmacy / Store Name *</label>
           <input name="name" required maxlength="80" class="field" />
         </div>
         <div>
@@ -282,7 +283,7 @@
         const f = $('pharmacyForm');
         f.name.value = pharmacy.name || ''; f.address.value = pharmacy.address || ''; f.city.value = pharmacy.city || '';
         f.phone.value = pharmacy.phone || ''; f.whatsapp.value = pharmacy.whatsapp || ''; f.hours.value = pharmacy.hours || '';
-        f.licenseNumber.value = pharmacy.licenseNumber || '';
+        f.licenseNumber.value = pharmacy.licenseNumber || ''; f.businessType.value = pharmacy.businessType || 'Community Pharmacy';
         const la = Number(pharmacy.lat), ln = Number(pharmacy.lng);
         setGeo(pharmacy.lat != null && pharmacy.lng != null && Number.isFinite(la) && Number.isFinite(ln) ? { lat: la, lng: ln } : null);
       }
@@ -337,6 +338,7 @@
 
         const data = {
           name, address, city, phone, whatsapp,
+          businessType: fd.get('businessType'),
           hours: (fd.get('hours') || '').trim(),
           licenseNumber: (fd.get('licenseNumber') || '').trim(),
           lat: geo ? geo.lat : null,

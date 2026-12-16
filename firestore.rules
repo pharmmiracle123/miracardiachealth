@@ -12,7 +12,8 @@ function userDoc() {
 return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
 }
 function isRole(role) {
-return hasUserDoc() && userDoc().role == role;
+return hasUserDoc() && userDoc().role == role
+&& userDoc().get('status', '') in ['active', 'approved'];
 }
 
 function adminEmails() {
@@ -84,8 +85,10 @@ allow delete: if isAdmin();
 
 match /pharmacies/{pharmacyId} {
 allow read: if true;
-allow create: if isSignedIn() && (isPharmacist() || isAdmin())
-&& request.resource.data.status == 'pending';
+// pending pharmacists / patent stores may submit their shop for approval
+allow create: if isAdmin() || (hasUserDoc() && userDoc().role == 'pharmacist'
+&& request.resource.data.ownerId == request.auth.uid
+&& request.resource.data.status == 'pending');
 allow update: if (isSignedIn() && resource.data.ownerId == request.auth.uid
 && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'verified']))
 || isAdmin();
@@ -217,6 +220,21 @@ resource.data.patientId == request.auth.uid
 allow create: if isSignedIn() && (isDoctor() || isAdmin());
 allow update: if isSignedIn() && (resource.data.doctorId == request.auth.uid || isAdmin());
 allow delete: if isAdmin();
+}
+
+// Code prescriptions: opened only by typing the code, never listed by pharmacies
+match /rxCodes/{code} {
+  allow get: if isPharmacist() || isAdmin()
+    || (isSignedIn() && resource.data.doctorId == request.auth.uid);
+  allow list: if isSignedIn() && (resource.data.doctorId == request.auth.uid || isAdmin());
+  allow create: if (isDoctor() || isAdmin())
+    && request.resource.data.doctorId == request.auth.uid
+    && request.resource.data.status == 'pending';
+  allow update: if (isPharmacist() || isAdmin())
+    && request.resource.data.diff(resource.data).affectedKeys()
+       .hasOnly(['status','outCount','outNote','handledBy','handledAt'])
+    && request.resource.data.status in ['pending','issued'];
+  allow delete: if isAdmin();
 }
 
 match /payments/{payId} {

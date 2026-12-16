@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prescriptions | MiracardiacHealth</title>
+<style>
+body{font-family:Inter,system-ui,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}main{max-width:520px;margin:auto;padding:14px}
+.c{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+input,textarea,select{box-sizing:border-box;width:100%;padding:11px;margin:5px 0;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit}
+button,.b{display:inline-block;background:#0d9488;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;margin:4px 4px 0 0;text-decoration:none}
+img{max-width:100%}.code{font-size:2.2rem;font-weight:800;letter-spacing:.2em;text-align:center}
+#sheet{position:relative;overflow:hidden;border:2px solid #0d9488;background:#fff;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sheet::before{content:"MIRACARDIAC\A MIRACARDIAC\A MIRACARDIAC";white-space:pre;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:3rem;line-height:3;font-weight:900;color:#0d948820;text-align:center;pointer-events:none}
+.pre{white-space:pre-wrap}[hidden]{display:none!important}
+@media print{body{background:#fff}main>*:not(#out),#out>button{display:none}}
+</style></head><body><main>
+<a href="Dashboard.html">← Dashboard</a><h2 id="title">Prescriptions</h2>
+<div id="doc" hidden>
+ <form class="c" id="write"><b>New prescription</b>
+  <input name="patient" placeholder="Patient name" required maxlength="80">
+  <input name="age" placeholder="Age / sex" maxlength="30">
+  <input name="dx" placeholder="Diagnosis (optional)" maxlength="120">
+  <textarea name="text" rows="6" placeholder="℞ Drug, strength, dose, frequency, duration" maxlength="3000"></textarea>
+  <label>Or snap the written prescription<input type="file" accept="image/*" capture="environment" id="photo"></label>
+  <button>Generate code</button></form>
+ <div class="c"><b>Research</b><br><a class="b" href="https://claude.ai" target="_blank" rel="noopener">Claude AI</a><a class="b" href="https://emdex.org" target="_blank" rel="noopener">EMDEX</a><p><small>Never enter patient names into outside sites. Verify AI answers before acting on them.</small></p></div>
+</div>
+<form class="c" id="find" hidden><b>Enter the patient’s code</b><input id="code" autocapitalize="characters" autocomplete="off" maxlength="6" required><button>Open prescription</button></form>
+<div id="out"></div><div id="mine"></div>
+</main>
+<script type="module">
+import {db,requireRole,escapeHtml as esc,collection,query,where,getDocs,doc,serverTimestamp} from './js/config.js';
+import {getDoc,setDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const $=id=>document.getElementById(id);
+const me=await requireRole(['doctor','pharmacist','admin']);
+if(!me) throw new Error('redirect');
+const isDoc=me.role!=='pharmacist', isPh=me.role!=='doctor';
+$('doc').hidden=!isDoc; $('find').hidden=!isPh;
+$('title').textContent=me.role==='pharmacist'?'Hospital Pharmacy':'Prescriptions';
+const fail=e=>alert(e.code==='permission-denied'?'Permission denied. Ask the admin to set your account status to “approved” and publish the new Firestore rules.':e.message);
+const label=r=>(r.status==='issued'?'✅ Issued':'⏳ Pending')+(r.outCount?` · ${r.outCount} out of stock${r.outNote?': '+esc(r.outNote):''}`:'');
+
+async function shrink(file){
+  const i=await createImageBitmap(file), k=Math.min(1,1200/Math.max(i.width,i.height)), c=document.createElement('canvas');
+  c.width=i.width*k; c.height=i.height*k; c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.7);
+}
+function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return [...crypto.getRandomValues(new Uint8Array(6))].map(n=>a[n%32]).join('');}
+
+function show(code,r){
+  $('out').innerHTML=`<div class="c" id="sheet"><h3>MIRACARDIAC HEALTH</h3><div class="code">${esc(code)}</div>
+  <p><b>Patient:</b> ${esc(r.patient)} ${esc(r.age||'')}<br><b>Diagnosis:</b> ${esc(r.dx||'—')}<br><b>Date:</b> ${r.createdAt?.toDate?r.createdAt.toDate().toLocaleString('en-NG'):new Date().toLocaleString('en-NG')}</p>
+  <h2>℞</h2><div class="pre">${esc(r.text||'')}</div>${String(r.image||'').startsWith('data:image/jpeg;base64,')?`<img alt="Prescription" src="${esc(r.image)}">`:''}
+  <p><b>Prescriber:</b> ${esc(r.doctorName)}<br>Signature: ______________</p><p>${label(r)}</p></div>
+  <button id="print">Print / Save PDF</button>`;
+  $('print').onclick=()=>print();
+  if(!isPh) return;
+  $('out').insertAdjacentHTML('beforeend',`<div class="c" id="act"><label>Items out of stock<select id="oc">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===(r.outCount||0)?'selected':''}>${n}</option>`).join('')}</select></label>
+  <input id="on" placeholder="Which drugs are out of stock?" maxlength="200" value="${esc(r.outNote||'')}"><button data-s="pending">Pending</button><button data-s="issued">Issued</button></div>`);
+  document.querySelectorAll('#act button').forEach(b=>b.onclick=async()=>{
+    const u={status:b.dataset.s,outCount:+$('oc').value,outNote:$('on').value.trim(),handledBy:me.uid,handledAt:serverTimestamp()};
+    try{await updateDoc(doc(db,'rxCodes',code),u);show(code,{...r,...u});}catch(e){fail(e)}
+  });
+}
+
+$('write').onsubmit=async ev=>{
+  ev.preventDefault(); const btn=ev.submitter, f=Object.fromEntries(new FormData(ev.target)), file=$('photo').files[0];
+  if(!f.text.trim()&&!file) return alert('Type the prescription or snap it.');
+  btn.disabled=true;
+  try{
+    const image=file?await shrink(file):'';
+    if(image.length>900000) throw new Error('Photo too large. Retake it closer.');
+    const code=newCode(), r={...f,image,doctorId:me.uid,doctorName:me.name||me.fullName||me.email||'Doctor',status:'pending',createdAt:serverTimestamp()};
+    await setDoc(doc(db,'rxCodes',code),r);
+    delete r.createdAt; show(code,r); ev.target.reset(); alert('Write this code on paper for the patient: '+code); mine();
+  }catch(e){fail(e)} finally{btn.disabled=false}
+};
+$('find').onsubmit=async ev=>{
+  ev.preventDefault(); const code=$('code').value.trim().toUpperCase();
+  try{const s=await getDoc(doc(db,'rxCodes',code)); s.exists()?show(code,s.data()):alert('No prescription with that code.');}catch(e){fail(e)}
+};
+async function mine(){
+  if(!isDoc) return;
+  try{
+    const s=await getDocs(query(collection(db,'rxCodes'),where('doctorId','==',me.uid)));
+    const rows=s.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0)).slice(0,20);
+    $('mine').innerHTML=rows.length?'<b>My recent prescriptions</b>'+rows.map(d=>`<div class="c" data-c="${esc(d.id)}"><b>${esc(d.id)}</b> · ${esc(d.data().patient)}<br>${label(d.data())}</div>`).join(''):'';
+    rows.forEach(d=>$('mine').querySelector(`[data-c="${d.id}"]`).onclick=()=>{show(d.id,d.data());scrollTo(0,0)});
+  }catch(e){fail(e)}
+}
+mine();
+</script></body></html>
