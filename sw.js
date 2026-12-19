@@ -4,7 +4,7 @@
 // Bump CACHE_VERSION whenever you change any cached file.
 // ============================================================
 
-const CACHE_VERSION = 'v20-rx1';
+const CACHE_VERSION = 'v30';
 const STATIC_CACHE = `mh-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `mh-runtime-${CACHE_VERSION}`;
 
@@ -12,12 +12,19 @@ const RUNTIME_CACHE = `mh-runtime-${CACHE_VERSION}`;
 const PRECACHE = [
   './',
   'index.html',
+  'home.html',
+  'logo-full.png',
+  'logo-full-dark.png',
+  'logo-mark.png',
+  'pharmacist-desk.html',
+  'rx.html',
   'manifest.json',
   'css/styles.css',
   'js/config.js',
   'js/app-extras.js',
   'images/hero-design.jpg',
   'install.html',
+  'js/doctors-list.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

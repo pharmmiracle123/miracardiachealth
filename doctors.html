@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ring .av{width:54px;height:54px;margin:0 auto 4px}
 .ring span{font-size:10px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{position:relative;width:48px;height:48px;border-radius:50%;padding:2px;background:var(--line);display:grid;place-items:center;font-size:24px;flex:none}
+.av i img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .av i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--surface2);font-style:normal}
 .av.on{background:linear-gradient(135deg,var(--g1),var(--g2),var(--accent))}
 .av.on::after{content:"";position:absolute;right:0;bottom:2px;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--surface)}
@@ -153,7 +154,7 @@ window.MIRACARDIAC_DOCTORS = [
 <!-- BROWSE -->
 <div id="browse">
   <div class="top">
-    <a href="index.html" class="ibtn" style="text-decoration:none;color:inherit">←</a>
+    <a href="home.html" class="ibtn" style="text-decoration:none;color:inherit">←</a>
     <div class="logo"><svg width="26" height="26"><use href="#mlogo"/></svg></div>
     <div style="flex:1;min-width:0"><div class="brand">MIRACARDIAC <b>CHAT</b></div><div class="sub" id="statusMsg">Private doctor chat</div></div>
     <button class="ibtn themeBtn" type="button" title="Light / Dark">🌙</button>
@@ -256,6 +257,8 @@ import {
 } from './js/config.js';
 try { applyPlatformBranding(); } catch (_) {}
 
+import { loadDoctorPhotos, avatarHtml } from './js/doctor-photos.js';
+let PHOTOS = {};
 const $ = id => document.getElementById(id);
 const E = escapeHtml;
 const EDIT_MS = 20 * 60 * 1000, ONLINE_MS = 2.5 * 60 * 1000;
@@ -349,12 +352,12 @@ function renderList() {
   list.sort((a, b) => (favs.includes(b.email) - favs.includes(a.email)) || (isOn(b.email) - isOn(a.email)));
   const on = DOCTORS.filter(d => isOn(d.email));
   $('statusMsg').textContent = DOCTORS.length + ' doctors' + (on.length ? ' · ' + on.length + ' online' : '');
-  $('rings').innerHTML = on.map(d => `<button class="ring" data-email="${E(d.email)}"><div class="av on"><i>${d.emoji || '👨‍⚕️'}</i></div><span>${E(d.name.replace('Dr. ', '').split(' ')[0])}</span></button>`).join('');
+  $('rings').innerHTML = on.map(d => `<button class="ring" data-email="${E(d.email)}"><div class="av on"><i>${avatarHtml(d, PHOTOS)}</i></div><span>${E(d.name.replace('Dr. ', '').split(' ')[0])}</span></button>`).join('');
   $('grid').innerHTML = list.map(d => {
     const c = user ? consults[chatDocId(user.uid, d)] : null, seen = lsGet('mc_seen_' + (c?.id || ''), 0);
     const isNew = c && c.lastSenderRole === 'doctor' && c.ms > seen;
     return `<div class="card" data-email="${E(d.email)}" role="button">
-      <div class="av ${isOn(d.email) ? 'on' : ''}"><i>${d.emoji || '👨‍⚕️'}</i></div>
+      <div class="av ${isOn(d.email) ? 'on' : ''}"><i>${avatarHtml(d, PHOTOS)}</i></div>
       <div class="mid"><div class="nm">${E(d.name)} ${isNew ? '<span class="new">NEW</span>' : ''}</div>
         <div class="sp">${E(d.specialty)}${d.experience ? ' · ' + d.experience + ' yrs' : ''} · ${E(seenText(d.email))}</div>
         ${c?.lastMessage ? `<div class="pv">${E(c.lastMessage)}</div>` : ''}</div>
@@ -369,6 +372,7 @@ const clickOpen = e => {
   const d = DOCTORS.find(x => x.email === c.dataset.email); if (d) openChat(d);
 };
 $('grid').onclick = clickOpen; $('rings').onclick = clickOpen;
+loadDoctorPhotos(db, DOCTORS).then(m => { PHOTOS = m; renderList(); if (activeDoctor) $('chatAv').firstElementChild.innerHTML = avatarHtml(activeDoctor, PHOTOS); }).catch(() => {});
 
 /* ---------- open chat ---------- */
 async function ensureConsult() {
@@ -394,7 +398,7 @@ async function openChat(doctor, auto) {
   activeDoctor = doctor; chatId = chatDocId(u.uid, doctor);
   lsSet('mc_open_doctor', doctor.email);
   $('browse').classList.add('hidden'); $('chatPanel').classList.add('open');
-  $('chatName').textContent = doctor.name; $('chatAv').firstElementChild.textContent = doctor.emoji || '👨‍⚕️';
+  $('chatName').textContent = doctor.name; $('chatAv').firstElementChild.innerHTML = avatarHtml(doctor, PHOTOS);
   headStatus(); banner('');
   // instantly show what is saved on this phone, then sync
   server = lsGet('mc_hist_' + chatId, []);

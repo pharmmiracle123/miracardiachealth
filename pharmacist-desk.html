@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pharmacist Desk | MiracardiacHealth</title><meta name="theme-color" content="#0d9488">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--p:#0d9488;--pd:#0f766e;--bg:#f4f7f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--r:#dc2626;--ok:#16a34a;--a:#f59e0b;--s:0 1px 3px #0f172a14,0 4px 14px #0f172a0d}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--c:#131c2e;--t:#e6edf3;--m:#94a3b8;--b:#22304a;--s:0 1px 3px #0006}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+a{color:var(--p);text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+.w{max-width:640px;margin:auto;padding:0 14px}
+header{background:linear-gradient(120deg,var(--pd),var(--p));color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px}
+header .w{padding:0;display:flex;align-items:center;gap:10px}header a{color:#fff;font-size:20px}header h1{margin:0;font-size:17px;flex:1}header small{display:block;font-weight:400;opacity:.9;font-size:12px}
+.tabs{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 8px}.tabs .row{display:flex;gap:6px;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:4px;box-shadow:var(--s)}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 4px;font-weight:600;font-size:12.5px;color:var(--m)}.tabs button.on{background:var(--p);color:#fff}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--s)}
+h3{margin:0 0 8px;font-size:15px}.m{color:var(--m);font-size:12px}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--m);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--b);border-radius:11px;background:var(--c);font-size:14px}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px #0d948826}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:inline-block;border:0;border-radius:11px;background:var(--p);color:#fff;padding:10px 14px;font-weight:700;font-size:13px;margin:8px 6px 0 0;cursor:pointer}.btn.l{background:#e6f5f3;color:var(--pd)}.btn.o{background:#f97316}.btn.r{background:var(--r)}.btn.s{padding:6px 10px;font-size:12px;margin:0}
+.res{background:#ecfdf5;border:1px solid #a7f3d0;color:#064e3b;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13.5px;display:none}.res.on{display:block}.res b{font-size:15px}.res.wn{background:#fffbeb;border-color:#fde68a;color:#78350f}.res.e{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+@media(prefers-color-scheme:dark){.res{background:#052e22;border-color:#14532d;color:#bbf7d0}.res.wn{background:#3a2a05;color:#fde68a;border-color:#78350f}.res.e{background:#3b0d0d;color:#fecaca;border-color:#7f1d1d}.btn.l{background:#12343a}}
+details{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--s)}summary{font-weight:700;font-size:14px;cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}summary::-webkit-details-marker{display:none}summary:after{content:"＋";margin-left:auto;color:var(--m)}details[open] summary:after{content:"－"}
+.code{font:800 2rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.22em;text-align:center;color:var(--pd)}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:700}.pill.p{background:#fef3c7;color:#92400e}.pill.i{background:#d1fae5;color:#065f46}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--b);text-align:left;vertical-align:middle}.tbl th{font-size:11px;color:var(--m)}.tbl input,.tbl select{padding:7px 8px;font-size:13px}
+.sheet{position:relative;overflow:hidden;background:#fff;color:#0f172a;border:2px solid var(--p);border-radius:14px;padding:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-bottom:12px}
+.sheet:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='170'%3E%3Ctext x='180' y='95' text-anchor='middle' transform='rotate(-28 180 85)' font-family='Arial' font-weight='900' font-size='34' fill='%230d9488' fill-opacity='.13'%3EMIRACARDIAC%3C/text%3E%3C/svg%3E");background-size:360px 170px}
+.sheet>*{position:relative}.sheet h2{margin:0;font-size:16px;color:var(--pd);display:flex;align-items:center;gap:8px}.sheet h2 img{width:26px;border-radius:7px}.sheet hr{border:0;border-top:1px dashed #94a3b8;margin:10px 0}
+.sheet .rxt{white-space:pre-wrap;font-size:14px;min-height:40px}.sheet .rxs{font:700 30px Georgia,serif;color:var(--pd);line-height:1}
+.sheet .img{display:block;max-width:100%;border:1px solid #cbd5e1;border-radius:10px;margin-top:8px;cursor:zoom-in}
+.sheet table{width:100%;border-collapse:collapse;font-size:12.5px}.sheet th,.sheet td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left}
+.lab{border:2px dashed #0f766e;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.mod{position:fixed;inset:0;background:#000d;z-index:100;display:none;flex-direction:column}.mod.on{display:flex}.mod .bar{display:flex;gap:8px;padding:10px;align-items:center;color:#fff;flex-wrap:wrap}.mod .bar input{flex:1;min-width:120px;padding:0}.mod .st{flex:1;overflow:auto;display:grid;place-items:center}.mod img{transition:transform .15s;max-width:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips button{border:1px solid var(--b);background:var(--c);border-radius:99px;padding:5px 10px;font-size:12px}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--b);cursor:pointer}
+[hidden]{display:none!important}.disc{font-size:11px;color:var(--m);text-align:center;margin:14px 6px}
+@media print{@page{margin:10mm}body{background:#fff;padding:0}body *{visibility:hidden}.pr,.pr *{visibility:visible}.pr{position:absolute;left:0;top:0;width:100%;border:2px solid #0d9488!important}.sheet:not(.pr){display:none}}
+</style></head><body>
+<header><div class="w"><a href="Dashboard.html" aria-label="Back">←</a><h1>🧮 Pharmacist Desk<small id="who">MiracardiacHealth Hospital Pharmacy</small></h1></div></header>
+<div class="w">
+<div class="tabs"><div class="row" id="tabs"><button data-t="rx" class="on">🧾 Prescription</button><button data-t="calc">🧮 Compounding</button><button data-t="ws">📋 Worksheet</button><button data-t="rec">🕘 Recent</button></div></div>
+
+<section id="t-rx">
+ <form class="card" id="find"><h3>Open a prescription</h3><p class="m">Enter the 6-character code the patient received from the doctor.</p>
+  <input id="code" class="code" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="6" placeholder="ABC234" required>
+  <button class="btn">Open prescription</button></form>
+ <div id="out"></div>
+</section>
+
+<section id="t-calc" hidden>
+ <p class="m" style="margin:2px 2px 10px">Tap a calculator. Results update as you type. Always double-check against the master formula.</p>
+ <details open><summary>⚖️ Batch weigh-out (powders, capsules, liquids)</summary>
+  <div class="g2"><div><label>Number of doses / units</label><input id="b_n" type="number" inputmode="decimal" value="30"></div><div><label>Overage / loss allowance (%)</label><input id="b_o" type="number" inputmode="decimal" value="5"></div></div>
+  <table class="tbl" style="margin-top:8px"><thead><tr><th>Ingredient</th><th>Per dose</th><th>Unit</th><th></th></tr></thead><tbody id="b_rows"></tbody></table>
+  <button class="btn l s" id="b_add" style="margin-top:8px">＋ Add ingredient</button>
+  <div class="res" id="b_res"></div><button class="btn o" id="b_ws">→ Add to worksheet</button></details>
+ <details><summary>🧪 Dilution (C₁V₁ = C₂V₂)</summary><p class="m">Fill any three boxes. Leave the one you want solved empty.</p>
+  <div class="g2"><div><label>C₁ stock strength</label><input id="d_c1" type="number" inputmode="decimal"></div><div><label>V₁ stock volume</label><input id="d_v1" type="number" inputmode="decimal"></div><div><label>C₂ final strength</label><input id="d_c2" type="number" inputmode="decimal"></div><div><label>V₂ final volume</label><input id="d_v2" type="number" inputmode="decimal"></div></div><div class="res" id="d_res"></div></details>
+ <details><summary>％ Strength converter</summary>
+  <div class="g2"><div><label>I have</label><select id="s_t"><option value="pct">% w/v</option><option value="mgml">mg/mL</option><option value="ratio">Ratio 1 : x</option><option value="ppm">ppm (mg/L)</option></select></div><div><label>Value</label><input id="s_v" type="number" inputmode="decimal"></div></div>
+  <label>Make this volume (mL) — optional</label><input id="s_vol" type="number" inputmode="decimal" placeholder="e.g. 100"><div class="res" id="s_res"></div></details>
+ <details><summary>🔀 Alligation alternate (mix two strengths)</summary>
+  <div class="g3"><div><label>Higher %</label><input id="a_h" type="number" inputmode="decimal"></div><div><label>Lower %</label><input id="a_l" type="number" inputmode="decimal" value="0"></div><div><label>Desired %</label><input id="a_d" type="number" inputmode="decimal"></div></div>
+  <label>Total quantity wanted (g or mL) — optional</label><input id="a_q" type="number" inputmode="decimal"><div class="res" id="a_res"></div></details>
+ <details><summary>👶 Weight-based dose → volume</summary>
+  <div class="g2"><div><label>Weight</label><input id="p_w" type="number" inputmode="decimal"></div><div><label>Unit</label><select id="p_u"><option value="kg">kg</option><option value="lb">lb</option></select></div>
+  <div><label>Dose (mg/kg/day)</label><input id="p_d" type="number" inputmode="decimal"></div><div><label>Doses per day</label><input id="p_f" type="number" inputmode="decimal" value="3"></div>
+  <div><label>Strength: mg</label><input id="p_mg" type="number" inputmode="decimal" value="125"></div><div><label>per mL</label><input id="p_ml" type="number" inputmode="decimal" value="5"></div></div>
+  <label>Maximum daily dose (mg) — optional safety cap</label><input id="p_max" type="number" inputmode="decimal"><div class="res" id="p_res"></div></details>
+ <details><summary>💧 IV rate &amp; drip</summary>
+  <div class="g2"><div><label>Volume (mL)</label><input id="i_v" type="number" inputmode="decimal"></div><div><label>Hours</label><input id="i_h" type="number" inputmode="decimal"></div><div><label>Minutes</label><input id="i_m" type="number" inputmode="decimal" value="0"></div><div><label>Drop factor (gtt/mL)</label><select id="i_f"><option>10</option><option selected>15</option><option>20</option><option>60</option></select></div></div><div class="res" id="i_res"></div></details>
+ <details><summary>🥤 Reconstitution (powder for suspension)</summary>
+  <div class="g2"><div><label>Final volume (mL)</label><input id="r_v" type="number" inputmode="decimal"></div><div><label>Powder volume / displacement (mL)</label><input id="r_d" type="number" inputmode="decimal"></div></div>
+  <label>Total drug in bottle (mg) — optional</label><input id="r_mg" type="number" inputmode="decimal"><div class="res" id="r_res"></div></details>
+ <details><summary>📅 Beyond-use date (USP &lt;795&gt;)</summary>
+  <div class="g2"><div><label>Date prepared</label><input id="u_d" type="date"></div><div><label>Preparation type</label><select id="u_t"><option value="14|Refrigerate 2–8 °C">Non-preserved aqueous (14 days)</option><option value="35|Room temp or refrigerate">Preserved aqueous (35 days)</option><option value="90|Room temp or refrigerate">Non-aqueous oral liquid (90 days)</option><option value="180|Room temp or refrigerate">Other non-aqueous / solids (180 days)</option></select></div></div>
+  <label>Earliest ingredient expiry — optional</label><input id="u_e" type="date"><div class="res" id="u_res"></div><button class="btn o" id="u_ws">→ Add to worksheet</button>
+  <p class="m">Default maximum limits when no stability data exists. BUD may never exceed any ingredient's expiry.</p></details>
+</section>
+
+<section id="t-ws" hidden>
+ <div class="card"><h3>Compounding worksheet &amp; label</h3>
+  <div class="g2"><div><label>Rx code</label><input id="w_code" maxlength="6" style="text-transform:uppercase"></div><div><label>Patient</label><input id="w_pt"></div>
+  <div><label>Product / preparation</label><input id="w_prod" placeholder="e.g. Paediatric syrup"></div><div><label>Dosage form</label><select id="w_form"><option>Capsules</option><option>Oral suspension</option><option>Oral solution</option><option>Cream / ointment</option><option>Powder</option><option>Suppository</option><option>Other</option></select></div>
+  <div><label>Quantity made</label><input id="w_qty" placeholder="e.g. 100 mL"></div><div><label>Beyond-use date</label><input id="w_bud" type="date"></div></div>
+  <label>Ingredients used</label><table class="tbl"><thead><tr><th>Ingredient</th><th>Amount</th><th>Lot</th><th>Exp</th><th></th></tr></thead><tbody id="w_rows"></tbody></table>
+  <button class="btn l s" id="w_add" style="margin-top:8px">＋ Add row</button>
+  <label>Method / notes</label><textarea id="w_note" rows="3"></textarea>
+  <label>Label directions</label><input id="w_dir" placeholder="e.g. 5 mL three times daily for 7 days">
+  <div class="chips" id="w_chips"></div>
+  <div class="g2"><div><label>Prepared by</label><input id="w_by"></div><div><label>Checked by</label><input id="w_chk"></div></div>
+  <button class="btn" id="w_prev">Preview &amp; print</button><button class="btn l" id="w_clr">Clear</button></div>
+ <div id="w_out"></div>
+</section>
+
+<section id="t-rec" hidden><div class="card"><h3>Recently opened codes</h3><p class="m">Stored only on this device.</p><div id="recl"></div><button class="btn l" id="recc">Clear list</button></div></section>
+<p class="disc">Calculators support, not replace, professional judgement. Verify every result and follow the master formulation record. Never share patient information with outside websites.</p>
+</div>
+<div class="mod" id="mod"><div class="bar"><b>Prescription image</b><input type="range" id="z" min="0.5" max="4" step="0.1" value="1"><button class="btn l s" id="rot">⟳ Rotate</button><a class="btn l s" id="dl" download="prescription.jpg">⬇ Save</a><button class="btn r s" id="mx">✕ Close</button></div><div class="st"><img id="mi" alt="Prescription"></div></div>
+
+<script type="module">
+import{db,requireRole,escapeHtml as esc,doc,serverTimestamp,getDoc,updateDoc}from'./js/config.js';
+const $=id=>document.getElementById(id),Q=s=>document.querySelectorAll(s);
+const me=await requireRole(['pharmacist','admin','doctor']);if(!me)throw new Error('redirect');
+const isPh=me.role!=='doctor',myName=me.name||me.fullName||me.displayName||me.email||'Pharmacist';
+$('who').textContent=myName+' · '+me.role;$('w_by').value=myName;
+/* ---------- tabs ---------- */
+function tab(t){Q('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['rx','calc','ws','rec'].forEach(k=>$('t-'+k).hidden=k!==t);if(t==='rec')recent();if(t==='ws')wsDraw();scrollTo(0,0)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+if(!isPh){$('find').hidden=true;$('out').innerHTML='<div class="card m">Prescription lookup is for pharmacists. Doctors can write prescriptions on the Prescriptions page and use the calculators here.</div>'}
+/* ---------- helpers ---------- */
+const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN};
+const f=x=>{if(!isFinite(x))return'—';const a=Math.abs(x);return(a>=100?x.toFixed(1):a>=1?x.toFixed(2):x.toPrecision(3)).replace(/\.?0+$/,'')};
+const show=(id,html,cls='')=>{const r=$(id);r.className='res on '+cls;r.innerHTML=html};const hide=id=>$(id).className='res';
+const weight=(v,u)=>u==='mg'&&v>=1000?f(v/1000)+' g':u==='mcg'&&v>=1000?f(v/1000)+' mg':f(v)+' '+u;
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fmtD=d=>d?new Date(d).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):'';
+/* ---------- Prescription lookup ---------- */
+let cur=null;
+const label=r=>(r.status==='issued'?'<span class="pill i">✅ Issued</span>':'<span class="pill p">⏳ Pending</span>')+(r.outCount?` <span class="m">· ${+r.outCount} out of stock${r.outNote?': '+esc(r.outNote):''}</span>`:'');
+function sheet(code,r,cls=''){const dt=r.createdAt?.toDate?r.createdAt.toDate():new Date();const img=String(r.image||'').startsWith('data:image/jpeg;base64,');
+return`<div class="sheet ${cls}" id="rxs"><h2><img src="icons/icon-192.png" alt="">MIRACARDIAC HEALTH <span style="margin-left:auto;font-size:11px;color:#64748b;font-weight:600">PRESCRIPTION</span></h2><hr>
+<div class="code">${esc(code)}</div><p style="margin:6px 0"><b>Patient:</b> ${esc(r.patient)} ${esc(r.age||'')}<br><b>Diagnosis:</b> ${esc(r.dx||'—')}<br><b>Date:</b> ${dt.toLocaleString('en-NG')}</p>
+<div class="rxs">℞</div><div class="rxt">${esc(r.text||'')||'<span style="color:#64748b">See attached prescription image.</span>'}</div>${img?`<img class="img" id="rximg" alt="Prescription image (tap to enlarge)" src="${esc(r.image)}">`:''}<hr>
+<p style="margin:0"><b>Prescriber:</b> ${esc(r.doctorName||'')}<br>Signature: ______________________</p><p style="margin:8px 0 0">${label(r)}${r.status==='issued'&&r.handledByName?`<br><span style="font-size:11.5px">Dispensed by ${esc(r.handledByName)}</span>`:''}</p></div>`}
+function view(code,r){cur={code,r};recAdd(code,r);
+$('out').innerHTML=sheet(code,r)+`<div class="card" style="display:flex;flex-wrap:wrap"><button class="btn" id="pr">🖨 Print / Save PDF</button><button class="btn l" id="cp">📋 Copy Rx text</button><button class="btn l" id="cc">Copy code</button><button class="btn o" id="tw">🧮 Compound this</button></div>
+<div class="card"><h3>Dispensing status</h3><div class="g2"><div><label>Status</label><select id="st"><option value="pending">Pending</option><option value="issued">Issued</option></select></div><div><label>Items out of stock</label><select id="oc">${[...Array(11).keys()].map(i=>`<option>${i}</option>`).join('')}</select></div></div><label>Which drugs are out of stock?</label><input id="on" maxlength="200"><button class="btn" id="sv">Save status</button></div>`;
+$('st').value=r.status||'pending';$('oc').value=r.outCount||0;$('on').value=r.outNote||'';
+$('pr').onclick=()=>{$('rxs').classList.add('pr');print();setTimeout(()=>$('rxs').classList.remove('pr'),500)};
+$('cp').onclick=()=>copy(`Rx ${code}\nPatient: ${r.patient} ${r.age||''}\nDx: ${r.dx||'-'}\n\n${r.text||''}`);$('cc').onclick=()=>copy(code);
+$('tw').onclick=()=>{const w=LS('mh_ws',{});Object.assign(w,{code,patient:r.patient||'',note:(w.note?w.note+'\n':'')+'Rx: '+(r.text||'(image)')});SV('mh_ws',w);tab('calc');toast('Rx details copied to worksheet. Add ingredients from the calculators.')};
+const im=$('rximg');if(im)im.onclick=()=>{$('mi').src=r.image;$('dl').href=r.image;rot=0;zoom(1);$('mod').classList.add('on')};
+if(!isPh)return;$('sv').onclick=async()=>{const u={status:$('st').value,outCount:+$('oc').value,outNote:$('on').value.trim(),handledBy:me.uid,handledAt:serverTimestamp()};
+ try{await updateDoc(doc(db,'rxCodes',code),u);view(code,{...r,...u,handledByName:myName});toast('Status saved')}catch(e){fail(e)}}}
+const toast=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;z-index:200;font-size:13px;max-width:90vw';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copy not available')}};
+const fail=e=>alert(e.code==='permission-denied'?'Permission denied. Ask the admin to approve your account and publish the latest Firestore rules.':e.message);
+let rot=0;const zoom=v=>{$('z').value=v;$('mi').style.transform=`rotate(${rot}deg) scale(${v})`};$('z').oninput=()=>zoom(+$('z').value);$('rot').onclick=()=>{rot=(rot+90)%360;zoom(+$('z').value)};$('mx').onclick=()=>$('mod').classList.remove('on');
+$('code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+$('find').onsubmit=async ev=>{ev.preventDefault();const code=$('code').value.trim().toUpperCase();if(code.length<6)return toast('Code has 6 characters');
+ try{const s=await getDoc(doc(db,'rxCodes',code));s.exists()?view(code,s.data()):toast('No prescription with that code')}catch(e){fail(e)}};
+function recAdd(c,r){const l=LS('mh_rx_recent',[]).filter(x=>x.c!==c);l.unshift({c,p:r.patient||'',s:r.status||'pending',t:Date.now()});SV('mh_rx_recent',l.slice(0,25))}
+function recent(){const l=LS('mh_rx_recent',[]);$('recl').innerHTML=l.length?l.map(x=>`<div class="rec" data-c="${esc(x.c)}"><div><b style="font-family:ui-monospace,monospace;letter-spacing:.1em">${esc(x.c)}</b> · ${esc(x.p)}<br><span class="m">${new Date(x.t).toLocaleString('en-NG')}</span></div><span class="pill ${x.s==='issued'?'i':'p'}">${x.s==='issued'?'Issued':'Pending'}</span></div>`).join(''):'<p class="m">Nothing yet.</p>'}
+$('recl').onclick=async e=>{const r=e.target.closest('.rec');if(!r)return;tab('rx');$('code').value=r.dataset.c;$('find').requestSubmit()};$('recc').onclick=()=>{SV('mh_rx_recent',[]);recent()};
+/* ---------- Calculators ---------- */
+let brows=[{n:'',a:'',u:'mg'}];
+function bDraw(){$('b_rows').innerHTML=brows.map((r,i)=>`<tr><td><input data-i="${i}" data-k="n" value="${esc(r.n)}" placeholder="Name"></td><td><input data-i="${i}" data-k="a" type="number" inputmode="decimal" value="${esc(r.a)}" style="min-width:70px"></td><td><select data-i="${i}" data-k="u">${['mg','g','mcg','mL'].map(u=>`<option ${u===r.u?'selected':''}>${u}</option>`).join('')}</select></td><td><button class="btn r s" data-x="${i}">✕</button></td></tr>`).join('');bCalc()}
+function bTot(){const N=n('b_n'),O=isFinite(n('b_o'))?n('b_o'):0;return brows.filter(r=>r.n||r.a).map(r=>({n:r.n||'(unnamed)',t:+r.a*N*(1+O/100),u:r.u,ok:isFinite(+r.a*N)&&r.a!==''}))}
+function bCalc(){const t=bTot();if(!t.length||!t.some(x=>x.ok))return hide('b_res');show('b_res','<b>Total to weigh / measure</b><br>'+t.filter(x=>x.ok).map(x=>`${esc(x.n)}: <b>${weight(x.t,x.u)}</b>`).join('<br>')+`<br><span class="m">= per dose × ${f(n('b_n'))} doses × (1 + ${f(n('b_o')||0)}% overage)</span>`)}
+$('b_rows').oninput=e=>{const t=e.target,i=t.dataset.i;if(i!=null){brows[i][t.dataset.k]=t.value;bCalc()}};$('b_rows').onclick=e=>{const x=e.target.dataset.x;if(x!=null){brows.splice(x,1);if(!brows.length)brows=[{n:'',a:'',u:'mg'}];bDraw()}};
+$('b_add').onclick=()=>{brows.push({n:'',a:'',u:'mg'});bDraw()};$('b_n').oninput=$('b_o').oninput=bCalc;
+$('b_ws').onclick=()=>{const t=bTot().filter(x=>x.ok);if(!t.length)return toast('Enter ingredients first');const w=LS('mh_ws',{});w.rows=(w.rows||[]).filter(r=>r.a||r.n).concat(t.map(x=>({n:x.n,a:weight(x.t,x.u),l:'',e:''})));SV('mh_ws',w);tab('ws');toast('Added to worksheet')};
+bDraw();
+const dd=()=>{const v={c1:n('d_c1'),v1:n('d_v1'),c2:n('d_c2'),v2:n('d_v2')},k=Object.keys(v).filter(x=>!isFinite(v[x]));if(k.length!==1)return show('d_res','Fill exactly three boxes; leave one empty.','wn');const k0=k[0];
+ const r=k0==='c1'?v.c2*v.v2/v.v1:k0==='v1'?v.c2*v.v2/v.c1:k0==='c2'?v.c1*v.v1/v.v2:v.c1*v.v1/v.c2;let h=`<b>${{c1:'C₁',v1:'V₁',c2:'C₂',v2:'V₂'}[k0]} = ${f(r)}</b>`;
+ const V1=k0==='v1'?r:v.v1,V2=k0==='v2'?r:v.v2;if(V1>0&&V2>0){h+=V2<V1?'<br>⚠ Final volume is smaller than stock volume: check inputs.':`<br>Take <b>${f(V1)}</b> of stock and add diluent to make <b>${f(V2)}</b> (diluent ≈ <b>${f(V2-V1)}</b>).`}show('d_res',h,V2<V1?'wn':'')};
+['d_c1','d_v1','d_c2','d_v2'].forEach(i=>$(i).oninput=dd);
+const sc=()=>{const v=n('s_v'),t=$('s_t').value;if(!(v>0))return hide('s_res');const pct=t==='pct'?v:t==='mgml'?v/10:t==='ratio'?100/v:v/10000,vol=n('s_vol');
+ show('s_res',`<b>${f(pct)} % w/v</b><br>${f(pct*10)} mg/mL<br>1 : ${f(100/pct)}<br>${f(pct*10000)} ppm (mg/L)`+(vol>0?`<br><br>For <b>${f(vol)} mL</b>: weigh <b>${weight(pct*vol/100*1000,'mg')}</b> of drug and make up to volume.`:''))};
+['s_t','s_v','s_vol'].forEach(i=>$(i).oninput=sc);
+const al=()=>{const H=n('a_h'),L=n('a_l'),D=n('a_d');if(![H,L,D].every(isFinite))return hide('a_res');if(!(D>L&&D<H))return show('a_res','Desired strength must lie between the lower and higher strengths.','e');
+ const pH=D-L,pL=H-D,T=pH+pL,q=n('a_q');show('a_res',`<b>${f(pH)} parts</b> of ${f(H)}% + <b>${f(pL)} parts</b> of ${f(L)}% (total ${f(T)} parts)`+(q>0?`<br><br>For ${f(q)}: use <b>${f(q*pH/T)}</b> of ${f(H)}% and <b>${f(q*pL/T)}</b> of ${f(L)}%.`:''))};
+['a_h','a_l','a_d','a_q'].forEach(i=>$(i).oninput=al);
+const pd=()=>{let w=n('p_w');const d=n('p_d'),fr=n('p_f'),mg=n('p_mg'),ml=n('p_ml'),mx=n('p_max');if(![w,d,fr,mg,ml].every(x=>x>0))return hide('p_res');if($('p_u').value==='lb')w=w/2.2046;
+ let day=w*d,cap='';if(mx>0&&day>mx){cap=`<br>⚠ Calculated daily dose exceeds the maximum (${f(mx)} mg). Capped.`;day=mx}const dose=day/fr,vol=dose/(mg/ml);
+ show('p_res',`Weight: ${f(w)} kg<br>Daily dose: <b>${f(day)} mg</b><br>Each dose: <b>${f(dose)} mg = ${f(vol)} mL</b> (${f(fr)}× daily)<br><span class="m">Strength ${f(mg)} mg/${f(ml)} mL</span>${cap}`,cap?'wn':'')};
+['p_w','p_u','p_d','p_f','p_mg','p_ml','p_max'].forEach(i=>$(i).oninput=pd);
+const iv=()=>{const v=n('i_v'),h=n('i_h')||0,m=n('i_m')||0,t=h*60+m,df=+$('i_f').value;if(!(v>0&&t>0))return hide('i_res');show('i_res',`Rate: <b>${f(v/(t/60))} mL/hour</b><br>Drip: <b>${f(v*df/t)} gtt/min</b> (${df} gtt/mL)`)};
+['i_v','i_h','i_m','i_f'].forEach(i=>$(i).oninput=iv);
+const rc=()=>{const V=n('r_v'),d=n('r_d'),mg=n('r_mg');if(!(V>0&&d>=0))return hide('r_res');if(d>=V)return show('r_res','Displacement must be less than the final volume.','e');show('r_res',`Add <b>${f(V-d)} mL</b> of diluent, then make up to <b>${f(V)} mL</b>.`+(mg>0?`<br>Concentration: <b>${f(mg/V)} mg/mL</b> (${f(mg/V*5)} mg/5 mL)`:''))};
+['r_v','r_d','r_mg'].forEach(i=>$(i).oninput=rc);
+let bud='';const ub=()=>{if(!$('u_d').value)return hide('u_res');const[days,stor]=$('u_t').value.split('|'),b=new Date($('u_d').value);b.setDate(b.getDate()+ +days);let note='';const e=$('u_e').value?new Date($('u_e').value):null;if(e&&e<b){b.setTime(e.getTime());note='<br>⚠ Limited by ingredient expiry.'}
+ bud=b.toISOString().slice(0,10);window._stor=stor;show('u_res',`BUD: <b>${fmtD(bud)}</b><br>Storage: ${esc(stor)}${note}`,note?'wn':'')};['u_d','u_t','u_e'].forEach(i=>$(i).oninput=ub);$('u_d').value=new Date().toISOString().slice(0,10);ub();
+$('u_ws').onclick=()=>{if(!bud)return toast('Pick a date');const w=LS('mh_ws',{});w.bud=bud;w.stor=window._stor;SV('mh_ws',w);tab('ws');toast('BUD added')};
+/* ---------- Worksheet ---------- */
+const CH=['Shake well before use','For external use only','Keep in a refrigerator','Keep out of reach of children','Discard unused portion after BUD','Protect from light'];
+let wrows=[];
+function wsDraw(){const w=LS('mh_ws',{});$('w_code').value=w.code||'';$('w_pt').value=w.patient||'';$('w_prod').value=w.prod||'';$('w_form').value=w.form||'Capsules';$('w_qty').value=w.qty||'';$('w_bud').value=w.bud||'';$('w_note').value=w.note||'';$('w_dir').value=w.dir||'';$('w_chk').value=w.chk||'';if(w.by)$('w_by').value=w.by;
+ wrows=w.rows&&w.rows.length?w.rows:[{n:'',a:'',l:'',e:''}];wrDraw();$('w_chips').innerHTML=CH.map(c=>`<button type="button">${c}</button>`).join('')}
+function wrDraw(){$('w_rows').innerHTML=wrows.map((r,i)=>`<tr><td><input data-i="${i}" data-k="n" value="${esc(r.n)}"></td><td><input data-i="${i}" data-k="a" value="${esc(r.a)}" style="min-width:64px"></td><td><input data-i="${i}" data-k="l" value="${esc(r.l)}" style="min-width:56px"></td><td><input data-i="${i}" data-k="e" type="date" value="${esc(r.e)}"></td><td><button type="button" class="btn r s" data-x="${i}">✕</button></td></tr>`).join('')}
+function wsSave(){const w={code:$('w_code').value.toUpperCase(),patient:$('w_pt').value,prod:$('w_prod').value,form:$('w_form').value,qty:$('w_qty').value,bud:$('w_bud').value,note:$('w_note').value,dir:$('w_dir').value,by:$('w_by').value,chk:$('w_chk').value,rows:wrows,stor:(LS('mh_ws',{}).stor)||''};SV('mh_ws',w);return w}
+$('t-ws').oninput=e=>{const t=e.target,i=t.dataset.i;if(i!=null)wrows[i][t.dataset.k]=t.value;wsSave()};
+$('w_rows').onclick=e=>{const x=e.target.dataset.x;if(x!=null){wrows.splice(x,1);if(!wrows.length)wrows=[{n:'',a:'',l:'',e:''}];wrDraw();wsSave()}};$('w_add').onclick=()=>{wrows.push({n:'',a:'',l:'',e:''});wrDraw()};
+$('w_chips').onclick=e=>{if(e.target.tagName==='BUTTON'){const w=LS('mh_ws',{});w.stor=((w.stor?w.stor+'. ':'')+e.target.textContent);SV('mh_ws',w);toast('Added to label: '+e.target.textContent)}};
+$('w_clr').onclick=()=>{if(confirm('Clear the worksheet?')){const by=$('w_by').value;SV('mh_ws',{by});wsDraw();$('w_out').innerHTML=''}};
+$('w_prev').onclick=()=>{const w=wsSave();const rows=w.rows.filter(r=>r.n||r.a);
+ $('w_out').innerHTML=`<div class="sheet pr" id="wsx"><h2><img src="icons/icon-192.png" alt="">MIRACARDIAC HEALTH <span style="margin-left:auto;font-size:11px;color:#64748b">COMPOUNDING RECORD</span></h2><hr>
+ <p style="margin:0"><b>Rx code:</b> ${esc(w.code||'—')} &nbsp; <b>Patient:</b> ${esc(w.patient||'—')}<br><b>Preparation:</b> ${esc(w.prod||'—')} (${esc(w.form)}) &nbsp; <b>Qty:</b> ${esc(w.qty||'—')}<br><b>Prepared:</b> ${new Date().toLocaleDateString('en-NG')} &nbsp; <b>BUD:</b> ${w.bud?fmtD(w.bud):'—'}</p>
+ <table style="margin-top:8px"><tr><th>Ingredient</th><th>Amount</th><th>Lot</th><th>Expiry</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.a)}</td><td>${esc(r.l)}</td><td>${r.e?fmtD(r.e):''}</td></tr>`).join('')||'<tr><td colspan="4">—</td></tr>'}</table>
+ <p style="margin:8px 0 0"><b>Method / notes:</b><br><span style="white-space:pre-wrap">${esc(w.note||'—')}</span></p>
+ <p style="margin:8px 0 0">Prepared by: <b>${esc(w.by||'')}</b> &nbsp;&nbsp; Checked by: <b>${esc(w.chk||'______')}</b><br>Signature: ______________</p>
+ <div class="lab"><b>LABEL</b><br><b>${esc(w.patient||'')}</b> · ${esc(w.prod||'')}<br>${esc(w.dir||'')}<br>${esc(w.stor||'')}${w.bud?'<br><b>Use before: '+fmtD(w.bud)+'</b>':''}<br><small>MiracardiacHealth Pharmacy · Rx ${esc(w.code||'')}</small></div></div>
+ <div class="card"><button class="btn" onclick="print()">🖨 Print / Save PDF</button></div>`;$('wsx').scrollIntoView({behavior:'smooth'})};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

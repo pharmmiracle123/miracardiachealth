@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head>
+<script>try{var a=matchMedia('(display-mode:standalone)').matches||navigator.standalone;if(!a&&!localStorage.getItem('mh-skip'))location.replace('home.html')}catch(e){}</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MiracardiacHealth</title><meta name="theme-color" content="#0d9488">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--p:#0d9488;--pd:#0f766e;--bg:#f4f7f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--a:#f97316;--r:#dc2626;--s:0 1px 3px #0f172a14,0 4px 14px #0f172a0d}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--c:#131c2e;--t:#e6edf3;--m:#94a3b8;--b:#22304a;--s:0 1px 3px #0006}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+.w{max-width:560px;margin:auto;padding:0 16px}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 10px;position:relative;display:flex;align-items:center;gap:12px}
+header .g{flex:1;min-width:0}header h1{font-size:20px;line-height:1.25;margin:0;font-weight:700;letter-spacing:-.2px}header p{margin:2px 0 0;color:var(--m);font-size:13px}
+.brand{display:inline-flex;background:#000;border:1px solid #000;border-radius:12px;padding:5px 10px;margin-top:calc(12px + env(safe-area-inset-top))}.brand img{height:26px;width:auto;display:block}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--b);background:var(--c);display:grid;place-items:center;font-size:18px;box-shadow:var(--s)}
+.search{display:flex;gap:8px;align-items:center;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:11px 14px;color:var(--m);box-shadow:var(--s);margin:4px 0 14px}
+.sos{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#b91c1c,var(--r));color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.sos b{display:block;font-size:14px}.sos small{opacity:.9;font-size:12px}.sos .e{font-size:22px}.sos .go{margin-left:auto;background:#fff;color:var(--r);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
+.hero{background:linear-gradient(130deg,var(--pd),var(--p) 60%,#0ea5e9);color:#fff;border-radius:20px;padding:18px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:#ffffff1f}
+.hero small{font-size:11px;font-weight:700;letter-spacing:.8px;opacity:.9}.hero h2{margin:4px 0;font-size:18px}.hero p{margin:0 0 12px;opacity:.92;font-size:13px;max-width:78%}
+.btn{display:inline-block;border:0;border-radius:11px;background:#fff;color:var(--pd);padding:10px 16px;font-weight:700;font-size:13px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}.sec h3{margin:0;font-size:16px;font-weight:700}.sec a,.sec button{background:none;border:0;color:var(--p);font-weight:600;font-size:13px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.q{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 4px 10px;text-align:center;font-size:11.5px;font-weight:600;box-shadow:var(--s);line-height:1.25}
+.q i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin:0 auto 6px;font-style:normal;font-size:19px;background:#ccfbf1}
+.q:nth-child(4n+2) i{background:#e0f2fe}.q:nth-child(4n+3) i{background:#ffedd5}.q:nth-child(4n) i{background:#ede9fe}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:14px;box-shadow:var(--s)}
+.tip{display:flex;gap:12px;align-items:flex-start}.tip i{font-style:normal;font-size:22px}.tip b{font-size:11px;letter-spacing:.6px;color:var(--a);text-transform:uppercase}.tip p{margin:2px 0 0;font-size:13.5px}
+.hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.nw{flex:0 0 250px;scroll-snap-align:start;background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px;box-shadow:var(--s);display:flex;flex-direction:column;gap:6px}
+.nw h4{margin:0;font-size:13.5px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nw small{color:var(--m);font-size:11.5px;margin-top:auto}
+.tag{align-self:flex-start;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#ccfbf1;color:var(--pd)}.tag.who{background:#e0f2fe;color:#0369a1}
+.sk{height:120px;flex:0 0 250px;border-radius:14px;background:linear-gradient(90deg,var(--b),transparent,var(--b));background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.doc{background:var(--c);border:1px solid var(--b);border-radius:16px;overflow:hidden;box-shadow:var(--s);padding:0;text-align:left}
+.ph{height:104px;background:linear-gradient(160deg,#5eead4,#0d9488);display:grid;place-items:center;font-size:42px;position:relative}.ph img{width:100%;height:100%;object-fit:cover}
+.pr{position:absolute;left:8px;bottom:8px;background:#0f172ad9;color:#fff;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700}.doc .i{padding:10px 12px}.doc b{display:block;font-size:13px;line-height:1.3}.doc small{color:var(--m);font-size:11.5px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips button{white-space:nowrap;border:1px solid var(--b);background:var(--c);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--m)}.chips .on{background:var(--p);border-color:var(--p);color:#fff}
+details{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 14px;margin-bottom:8px}summary{font-weight:600;font-size:13.5px;cursor:pointer}details ul{margin:8px 0 0;padding-left:18px;color:var(--m);font-size:13px}details li{margin-bottom:4px}
+.gr{background:linear-gradient(120deg,#fff7ed,#ffedd5);color:#7c2d12;border:1px solid #fed7aa;display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px}.gr i{font-style:normal;font-size:26px}.gr p{margin:0;font-size:13px}.gr b{font-size:14px}.gr button{margin-left:auto;background:#ea580c;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:600;font-size:12.5px}
+.stf{display:none;background:#fef3c7;color:#92400e;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px}.stf a{display:inline-block;background:#92400e;color:#fff;border-radius:9px;padding:6px 11px;margin:6px 6px 0 0;font-weight:600;font-size:12.5px}
+.hub{background:linear-gradient(120deg,#4c1d95,#7c3aed);color:#fff;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}.hub h4{margin:0 0 2px;font-size:15px}.hub p{margin:0;font-size:12.5px;opacity:.9}.hub .btn{margin-left:auto;color:#5b21b6;white-space:nowrap}
+.fine{color:var(--m);font-size:11px;text-align:center;margin:22px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--b);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:50}
+nav a{flex:1;text-align:center;font-size:10.5px;font-weight:600;color:var(--m)}nav a b{display:block;font-size:20px;line-height:1.2}nav a.on{color:var(--p)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+</style></head><body><div class="w">
+<a class="brand" href="home.html" aria-label="MiraCardiac"><img src="logo-full-dark.png" alt="MiraCardiac"></a>
+<header style="padding-top:10px"><div class="g"><h1 id="hi">Hello 👋</h1><p id="dt"></p></div><button class="ib" id="share" aria-label="Share app">🔗</button><a class="ib" href="Update profile.html" aria-label="My profile">👤</a></header>
+<a class="search" href="doctors.html">🔍 <span>Search doctors, specialties…</span></a>
+<div class="stf" id="stf"><b>Staff tools</b><br><a href="hms-hub.html">🏥 HMS Hub</a><a href="pharmacist-desk.html">🧮 Pharmacist Desk</a><a href="rx.html">🧾 Prescriptions</a><a href="admin.html" id="adm" style="display:none">⚙️ Admin</a><a href="admin-prices.html" id="adp" style="display:none">👨‍⚕️ Doctor photos &amp; prices</a></div>
+<a class="sos" href="emergency.html"><span class="e">🚨</span><div><b>Emergency help</b><small>Triage guidance and call 112 / 199</small></div><span class="go">Open</span></a>
+<div class="hero"><small>INSTANT CARE</small><h2>Talk to a licensed doctor</h2><p>Chat, get advice and a prescription in minutes.</p><a class="btn" href="doctors.html">Start consultation</a></div>
+<div class="grid">
+<a class="q" href="doctors.html"><i>🩺</i>Doctors</a><a class="q" href="appointments.html"><i>📅</i>Appointments</a><a class="q" href="contact-doctor.html"><i>💬</i>My Chats</a><a class="q" href="pharmacy-search.html"><i>💊</i>Pharmacy</a>
+<a class="q" href="Nearby Services.html"><i>📍</i>Nearby</a><a class="q" href="counseling.html"><i>🧠</i>Counseling</a><a class="q" href="clinical-guidelines.html"><i>📋</i>Guidelines</a><a class="q" href="customer-care.html"><i>🎧</i>Support</a>
+<a class="q" href="student-hub.html"><i>🎓</i>Student Hub</a><a class="q" href="mbbs-quiz.html"><i>📝</i>MBBS Quiz</a><a class="q" href="cart.html"><i>🛒</i>Cart</a><a class="q" href="Dashboard.html"><i>📊</i>Dashboard</a></div>
+<div class="sec"><h3>Today</h3></div>
+<div class="gr" id="gr"><i>🌤️</i><div><b id="gt"></b><p id="gm"></p></div><button id="gs">Share</button></div>
+<div class="card tip" style="margin-top:10px"><i>💡</i><div><b>Health tip of the day</b><p id="tip"></p></div></div>
+<div class="sec" id="news"><h3>Live health news <span style="color:var(--r);font-size:11px">● LIVE</span></h3><button id="nr">↻ Refresh</button></div>
+<div class="hs" id="nl"><div class="sk"></div><div class="sk"></div></div><p class="m" id="nu" style="color:var(--m);font-size:11.5px;margin:2px 0 0">Headlines from WHO and Nigerian health news.</p>
+<div class="sec"><h3>Top doctors</h3><a href="doctors.html">See all</a></div><div class="chips" id="ch"></div><div class="docs" id="ds"></div>
+<div class="sec"><h3>Health advice</h3></div><div id="adv"></div>
+<div class="sec"><h3>For students</h3><a href="student-hub.html">Open</a></div>
+<div class="hub"><div style="font-size:30px">🎓</div><div><h4>Student Hub</h4><p>Courses, MBBS past questions &amp; CME.</p></div><a class="btn" href="mbbs-quiz.html">Practice</a></div>
+<p class="fine">MiracardiacHealth does not replace professional medical advice, diagnosis or emergency care. <a href="privacy.html" style="text-decoration:underline">Privacy</a> · <a href="terms.html" style="text-decoration:underline">Terms</a></p>
+</div>
+<nav aria-label="Main"><a class="on" href="home.html"><b>🏠</b>Home</a><a href="doctors.html"><b>🩺</b>Doctors</a><a href="contact-doctor.html"><b>💬</b>Chats</a><a href="student-hub.html"><b>🎓</b>Study</a><a href="Update profile.html"><b>👤</b>Profile</a></nav>
+<script src="js/ui.js"></script>
+<script type="module">
+import{auth,db,onAuthStateChanged,doc,getDoc,collection,getDocs}from'./js/config.js';
+import{DOCTORS,ADMINS,pkey}from'./js/doctors-list.js';
+import{loadDoctorPhotos,avatarHtml}from'./js/doctor-photos.js';
+const $=id=>document.getElementById(id),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=new Date(),h=now.getHours(),md=now.getMonth()+1+'-'+now.getDate();
+const part=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+const greet=n=>$('hi').textContent=part+(n?', '+n:'')+' 👋';greet();
+$('dt').textContent=now.toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long'})+' · How can we help?';
+/* greetings (festive overrides) */
+const FEST={'12-25':['🎄','Merry Christmas!','Wishing you and your family peace, joy and good health.'],'12-24':['🎄','Christmas Eve','Stay safe and well as you travel and celebrate.'],'12-31':['🎆','Happy New Year’s Eve','May the new year bring you health and happiness.'],'1-1':['🎆','Happy New Year!','Here’s to a healthy and prosperous year ahead.'],'10-1':['🇳🇬','Happy Independence Day!','Wishing Nigeria and every Nigerian good health.'],'4-7':['🌍','World Health Day','Health for all. Take a moment to check on your wellbeing.'],'5-1':['🛠️','Happy Workers’ Day','Rest well and take care of your health.'],'6-12':['🇳🇬','Happy Democracy Day!','Wishing you good health and peace.']};
+const DAY=h<12?['🌅','Rise and shine!','Start the day with water and a healthy breakfast.']:h<17?['☀️','Hope your day is going well','Take a short walk and stay hydrated this afternoon.']:['🌙','Good evening','Wind down early; good sleep protects your heart.'];
+const g=FEST[md]||DAY;$('gr').firstChild.textContent=g[0];$('gt').textContent=g[1];$('gm').textContent=g[2];
+$('gs').onclick=()=>sh(g[0]+' '+g[1]+' '+g[2]);
+/* tip */
+const TIPS=['Drink at least 8 glasses of clean water daily, more when it is hot.','Sleep 7–9 hours. Good sleep strengthens your immune system.','Sleep under a treated mosquito net to protect yourself from malaria.','Wash your hands with soap for 20 seconds before eating.','Walk briskly for 30 minutes most days to protect your heart.','Reduce salt in your meals. Too much salt raises blood pressure.','Check your blood pressure and blood sugar at least once a year.','Eat more vegetables, fruit and whole grains, and less fried food.','Never take antibiotics without a prescription.','Take a few minutes daily to rest your mind. Mental health matters.','Keep vaccinations up to date, yours and your children’s.','Finish the full dose of any medicine your doctor prescribes.'];
+$('tip').textContent=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+/* advice */
+const ADV=[['❤️ Heart & blood pressure',['Take your BP medicine daily, even when you feel well.','Cut down on salt, stock cubes and fried food.','Chest pain, sudden weakness or trouble speaking: go to hospital immediately.']],['🍬 Diabetes',['Check blood sugar as advised.','Limit sugary drinks and large portions of refined carbs.','Inspect your feet daily for cuts or sores.']],['🦟 Malaria',['Sleep under a treated net every night.','Fever with chills or body pain: get tested before treating.','Complete the full course of treatment.']],['🤱 Mother & baby',['Start antenatal care early.','Breastfeed exclusively for 6 months.','Bleeding, severe headache or no baby movement: go to hospital now.']],['🧠 Mental wellbeing',['Talk to someone you trust when you feel low.','Keep a regular sleep routine.','Feeling hopeless or unsafe? Seek help now: use Counseling or Emergency.']],['🩹 First aid basics',['Burns: cool under running water for 10–20 minutes.','Bleeding: press firmly with a clean cloth.','Call 112 for any serious emergency.']]];
+$('adv').innerHTML=ADV.map(a=>`<details><summary>${a[0]}</summary><ul>${a[1].map(i=>`<li>${i}</li>`).join('')}</ul></details>`).join('');
+/* news */
+const FEEDS=['https://www.who.int/rss-feeds/news-english.xml','https://news.google.com/rss/search?q=health+Nigeria&hl=en-NG&gl=NG&ceid=NG:en'],NK='mh_news_app_v1',TTL=6e5;
+const ago=ms=>{if(!ms)return'';const s=(Date.now()-ms)/1e3;return s<3600?Math.max(1,s/60|0)+'m ago':s<86400?(s/3600|0)+'h ago':(s/86400|0)+'d ago'};
+const draw=(it,at)=>{$('nl').innerHTML=it.map(n=>`<a class="nw" target="_blank" rel="noopener" href="${E(n.l)}"><span class="tag ${n.s==='WHO'?'who':''}">${E(n.s)}</span><h4>${E(n.t)}</h4><small>${ago(n.ms)}</small></a>`).join('');$('nu').textContent='Updated '+new Date(at).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})+' · WHO & Nigerian health news'};
+async function feed(u){const j=await(await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u))).json();if(j.status!=='ok')throw 0;const w=u.includes('who.int');return j.items.slice(0,10).map(i=>{let t=(i.title||'').trim(),s=w?'WHO':'News';if(!w){const x=t.lastIndexOf(' - ');if(x>20){s=t.slice(x+3,x+31);t=t.slice(0,x)}}const ms=new Date(String(i.pubDate).replace(' ','T')+'Z').getTime()||0;return{t,s,l:/^https?:/.test(i.link)?i.link:'#',ms}})}
+async function news(f){let c=null;try{c=JSON.parse(localStorage.getItem(NK))}catch{}if(c){draw(c.items,c.at);if(!f&&Date.now()-c.at<TTL)return}
+const r=await Promise.allSettled(FEEDS.map(feed)),items=r.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).sort((a,b)=>b.ms-a.ms).slice(0,16);
+if(items.length){const at=Date.now();try{localStorage.setItem(NK,JSON.stringify({at,items}))}catch{}draw(items,at)}else if(!c)$('nl').innerHTML='<div class="card" style="flex:1">Could not load news. Check your connection and tap Refresh.</div>'}
+$('nr').onclick=()=>{$('nu').textContent='Refreshing…';news(true)};news();setInterval(()=>news(true),TTL);
+/* doctors */
+let prices={},photos={},spec='All';
+function dd(){const sp=['All',...new Set(DOCTORS.map(d=>d.specialty))];$('ch').innerHTML=sp.map(s=>`<button class="${s===spec?'on':''}">${E(s)}</button>`).join('');
+$('ds').innerHTML=DOCTORS.filter(d=>spec==='All'||d.specialty===spec).map(d=>{const p=prices[pkey(d)];return`<button class="doc" data-e="${E(d.email)}"><div class="ph">${avatarHtml(d,photos)}<span class="pr">${p>0?'₦'+Number(p).toLocaleString():'Free'}</span></div><div class="i"><b>${E(d.name)}</b><small>${E(d.specialty)} · ${d.experience} yrs</small></div></button>`}).join('')}
+$('ch').onclick=e=>{if(e.target.tagName==='BUTTON'){spec=e.target.textContent;dd()}};
+$('ds').onclick=e=>{const c=e.target.closest('.doc');if(c){try{localStorage.setItem('mc_open_doctor',c.dataset.e)}catch{}location='doctors.html'}};dd();
+getDoc(doc(db,'settings','doctorPrices')).then(s=>{prices=s.exists()?s.data().prices||{}:{};dd()}).catch(()=>{});
+loadDoctorPhotos(db,DOCTORS).then(m=>{photos=m;dd()}).catch(()=>{});
+/* share */
+async function sh(t){const u=location.origin+'/home.html',d={title:'MiracardiacHealth',text:t||'Chat with doctors and order medicine on MiracardiacHealth. Get the app:',url:u};try{navigator.share?await navigator.share(d):(await navigator.clipboard.writeText(d.text+' '+u),alert('Copied!'))}catch{}}
+$('share').onclick=()=>sh();
+/* role-aware staff tools */
+onAuthStateChanged(auth,async u=>{if(!u)return;greet((u.displayName||'').split(' ')[0]);const em=(u.email||'').toLowerCase();let role='patient';
+try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists())role=s.data().role||'patient'}catch{}
+const staff=!['patient','student',''].includes(role),adm=ADMINS.includes(em)||role==='admin';
+if(staff||adm)$('stf').style.display='block';if(adm){$('adm').style.display=$('adp').style.display='inline-block'}});
+</script></body></html>
