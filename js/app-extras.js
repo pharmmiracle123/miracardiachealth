@@ -2,7 +2,7 @@
 import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot, doc, getDoc } from './config.js';
 
 const ADMINS = ['onyekamiracle08@gmail.com','onyekaudechukwum@gmail.com','onyekamiracle08@yahoo.com','onyekaudechukwum@yahoo.com','admin@miracardiachealth.com'];
-const page = decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
+const page = decodeURIComponent(location.pathname.split('/').pop() || 'home.html');
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const el = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
@@ -63,7 +63,7 @@ if (window.Notification?.permission === 'default') {
 }
 
 // Friendly home screens
-if (['', 'index.html', 'Dashboard.html', 'student-hub.html'].includes(page)) {
+if (['', 'home.html', 'Dashboard.html', 'student-hub.html'].includes(page)) {
   const study = page === 'student-hub.html';
   const img = el('img', 'display:block;width:calc(100% - 24px);max-width:600px;border-radius:20px;margin:12px auto;' + (study ? 'height:160px;object-fit:cover' : 'height:auto;box-shadow:0 10px 28px #0003;cursor:pointer'));
   img.alt = study ? '' : 'MiraCardiac: Save time, save stress. Consult a specialist doctor online.';
