@@ -10,7 +10,8 @@ img{max-width:100%}.code{font-size:2.2rem;font-weight:800;letter-spacing:.2em;te
 #sheet::before{content:"MIRACARDIAC\A MIRACARDIAC\A MIRACARDIAC";white-space:pre;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:3rem;line-height:3;font-weight:900;color:#0d948820;text-align:center;pointer-events:none}
 .pre{white-space:pre-wrap}[hidden]{display:none!important}
 @media print{body{background:#fff}main>*:not(#out),#out>button{display:none}}
-</style></head><body><main>
+</style></head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<body><main>
 <a href="Dashboard.html">← Dashboard</a> · <a href="pharmacist-desk.html">🧮 Pharmacist Desk</a><h2 id="title">Prescriptions</h2>
 <div id="doc" hidden>
  <form class="c" id="write"><b>New prescription</b>
@@ -28,12 +29,15 @@ img{max-width:100%}.code{font-size:2.2rem;font-weight:800;letter-spacing:.2em;te
 <script type="module">
 import {db,requireRole,escapeHtml as esc,collection,query,where,getDocs,doc,serverTimestamp} from './js/config.js';
 import {getDoc,setDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {hospitalOf,hospitalName,audit,lockout,startPrivacy,confirmIdentity} from './js/rx-security.js';
 const $=id=>document.getElementById(id);
 const me=await requireRole(['doctor','pharmacist','admin']);
 if(!me) throw new Error('redirect');
+if(me.role==='pharmacist'){location.replace('pharmacist-desk.html');throw new Error('redirect');}
+startPrivacy({purge:['mh_ws','mh_rx_recent']});
 const isDoc=me.role!=='pharmacist', isPh=me.role!=='doctor';
 $('doc').hidden=!isDoc; $('find').hidden=!isPh;
-$('title').textContent=me.role==='pharmacist'?'Hospital Pharmacy':'Prescriptions';
+$('title').textContent='Prescription Pad · '+hospitalName(me);
 const fail=e=>alert(e.code==='permission-denied'?'Permission denied. Ask the admin to set your account status to “approved” and publish the new Firestore rules.':e.message);
 const label=r=>(r.status==='issued'?'✅ Issued':'⏳ Pending')+(r.outCount?` · ${r.outCount} out of stock${r.outNote?': '+esc(r.outNote):''}`:'');
 
@@ -46,7 +50,7 @@ function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return [...crypto.
 
 function show(code,r){
   $('out').innerHTML=`<div class="c" id="sheet"><h3>MIRACARDIAC HEALTH</h3><div class="code">${esc(code)}</div>
-  <p><b>Patient:</b> ${esc(r.patient)} ${esc(r.age||'')}<br><b>Diagnosis:</b> ${esc(r.dx||'—')}<br><b>Date:</b> ${r.createdAt?.toDate?r.createdAt.toDate().toLocaleString('en-NG'):new Date().toLocaleString('en-NG')}</p>
+  <p><b>Patient:</b> ${esc(r.patient)} ${esc(r.age||'')}<br><b>Diagnosis:</b> ${esc(r.dx||'—')}<br><b>Date:</b> ${(r.rxDate||r.createdAt)?.toDate?(r.rxDate||r.createdAt).toDate().toLocaleString('en-NG'):new Date().toLocaleString('en-NG')}</p>
   <h2>℞</h2><div class="pre">${esc(r.text||'')}</div>${String(r.image||'').startsWith('data:image/jpeg;base64,')?`<img alt="Prescription" src="${esc(r.image)}">`:''}
   <p><b>Prescriber:</b> ${esc(r.doctorName)}<br>Signature: ______________</p><p>${label(r)}</p></div>
   <button id="print">Print / Save PDF</button>`;
@@ -67,23 +71,66 @@ $('write').onsubmit=async ev=>{
   try{
     const image=file?await shrink(file):'';
     if(image.length>900000) throw new Error('Photo too large. Retake it closer.');
-    const code=newCode(), r={...f,image,doctorId:me.uid,doctorName:me.name||me.fullName||me.email||'Doctor',status:'pending',createdAt:serverTimestamp()};
+    const code=newCode(), r={...f,image,doctorId:me.uid,doctorName:me.name||me.fullName||me.email||'Doctor',status:'pending',hospitalId:hospitalOf(me),expiresAt:new Date(Date.now()+30*864e5),createdAt:serverTimestamp()};
     await setDoc(doc(db,'rxCodes',code),r);
-    delete r.createdAt; show(code,r); ev.target.reset(); alert('Write this code on paper for the patient: '+code); mine();
+    audit(me,'create',code);
+    const kept=await keep(code,r);
+    delete r.createdAt; show(code,r); ev.target.reset(); alert('Write this code on paper for the patient: '+code+'\n\nPharmacy dispensing is valid for 30 days at '+hospitalName(me)+'.\n'+(kept?'A permanent copy is saved in your hospital records.':'WARNING: the permanent copy could not be saved. Publish the latest Firestore rules, then reopen this page and it will be saved automatically.')); mine();
   }catch(e){fail(e)} finally{btn.disabled=false}
 };
 $('find').onsubmit=async ev=>{
-  ev.preventDefault(); const code=$('code').value.trim().toUpperCase();
-  try{const s=await getDoc(doc(db,'rxCodes',code)); s.exists()?show(code,s.data()):alert('No prescription with that code.');}catch(e){fail(e)}
+  ev.preventDefault(); const code=$('code').value.trim().toUpperCase(), wait=lockout.remaining();
+  if(wait) return alert('Too many wrong codes. Try again in '+Math.ceil(wait/60)+' minute(s).');
+  try{const s=await getDoc(doc(db,'rxCodes',code)); if(s.exists()){lockout.reset();audit(me,'open',code);show(code,s.data());} else throw {code:'permission-denied'};}
+  catch(e){ if(e.code==='permission-denied'){lockout.fail();audit(me,'denied',code,false);alert('No prescription available to your account with that code.');} else fail(e)}
 };
+/* Permanent record: every prescription is also saved in "prescriptions/{code}" with no expiry, so patient and doctor can read it years later. */
+async function keep(code,r){
+  try{
+    const {status,outCount,outNote,handledBy,handledAt,createdAt,...rest}=r;
+    await setDoc(doc(db,'prescriptions',code),{...rest,code,hospitalName:hospitalName(me),
+      rxDate:createdAt&&createdAt.toDate?createdAt:serverTimestamp(),createdAt:serverTimestamp()});
+    return true;
+  }catch(e){console.warn('permanent copy',e);return false}
+}
+const mineQ=c=>getDocs(query(collection(db,c),where('doctorId','==',me.uid)));
+async function backfill(){ /* saves older prescriptions (made before this update) into the permanent records */
+  if(!isDoc) return;
+  try{
+    const [a,b]=await Promise.all([mineQ('rxCodes'),mineQ('prescriptions')]);
+    const have=new Set(b.docs.map(d=>d.id));
+    for(const d of a.docs) if(!have.has(d.id)) await keep(d.id,d.data());
+  }catch(e){console.warn('backfill',e)}
+}
+let ALL=[];
+const ts=r=>(r.rxDate||r.createdAt)?.seconds||0;
+const yr=r=>ts(r)?new Date(ts(r)*1000).getFullYear():'Older';
 async function mine(){
   if(!isDoc) return;
   try{
-    const s=await getDocs(query(collection(db,'rxCodes'),where('doctorId','==',me.uid)));
-    const rows=s.docs.sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0)).slice(0,20);
-    $('mine').innerHTML=rows.length?'<b>My recent prescriptions</b>'+rows.map(d=>`<div class="c" data-c="${esc(d.id)}"><b>${esc(d.id)}</b> · ${esc(d.data().patient)}<br>${label(d.data())}</div>`).join(''):'';
-    rows.forEach(d=>$('mine').querySelector(`[data-c="${d.id}"]`).onclick=()=>{show(d.id,d.data());scrollTo(0,0)});
+    const [a,b]=await Promise.all([mineQ('rxCodes'),getDocs(query(collection(db,'prescriptions'),where('hospitalId','==',hospitalOf(me))))]);
+    const st=new Map(a.docs.map(d=>[d.id,d.data()]));
+    ALL=b.docs.map(d=>{const x=st.get(d.id);return {id:d.id,...d.data(),...(x?{status:x.status,outCount:x.outCount,outNote:x.outNote}:{})}});
+    a.docs.forEach(d=>{if(!b.docs.some(x=>x.id===d.id)) ALL.push({id:d.id,...d.data()})});
+    $('mine').innerHTML='<b>My prescriptions: kept permanently ('+ALL.length+')</b><input id="q" placeholder="Search patient, code or diagnosis"><div id="list"></div>';
+    $('q').oninput=draw;
+    $('list').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const r=ALL.find(x=>x.id===c.dataset.c);if(r){audit(me,'view-record',r.id);show(r.id,r);scrollTo(0,0)}};
+    draw();
   }catch(e){fail(e)}
 }
-mine();
+function draw(){
+  const q=($('q').value||'').toLowerCase(), rows=ALL.filter(r=>(r.id+' '+(r.patient||'')+' '+(r.dx||'')).toLowerCase().includes(q)).sort((x,y)=>ts(y)-ts(x));
+  let last='';
+  $('list').innerHTML=rows.map(r=>{
+    const y=yr(r), h=y!==last?`<h3>${y}</h3>`:''; last=y;
+    const old=r.expiresAt?.toDate&&r.expiresAt.toDate()<new Date();
+    return h+`<div class="c" data-c="${esc(r.id)}"><b>${esc(r.id)}</b> · ${esc(r.patient)}<br><small>${ts(r)?new Date(ts(r)*1000).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):''}${r.dx?' · '+esc(r.dx):''}</small><br>${old?'📁 Reference only (dispensing code expired)':label(r)}</div>`;
+  }).join('')||'<p>No matches.</p>';
+}
+function showUnlock(){
+  if(!isDoc) return;
+  $('mine').innerHTML='<button id="unlock">🔒 Open prescription history</button><p><small>Records are kept permanently and are visible only to staff of '+esc(hospitalName(me))+'. You will be asked to confirm your identity.</small></p>';
+  $('unlock').onclick=async()=>{if(!(await confirmIdentity())) return alert('Could not confirm your identity.');audit(me,'history-open','-');mine()};
+}
+backfill().then(showUnlock);
 </script></body></html>

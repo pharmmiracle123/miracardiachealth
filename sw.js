@@ -4,7 +4,7 @@
 // Bump CACHE_VERSION whenever you change any cached file.
 // ============================================================
 
-const CACHE_VERSION = 'v30';
+const CACHE_VERSION = 'v33';
 const STATIC_CACHE = `mh-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `mh-runtime-${CACHE_VERSION}`;
 
@@ -17,6 +17,8 @@ const PRECACHE = [
   'logo-full-dark.png',
   'logo-mark.png',
   'pharmacist-desk.html',
+  'admin-security.html',
+  'js/rx-security.js',
   'rx.html',
   'manifest.json',
   'css/styles.css',
@@ -25,10 +27,10 @@ const PRECACHE = [
   'images/hero-design.jpg',
   'install.html',
   'js/doctors-list.js',
-  'icons/icon.svg',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/icon-v2.svg',
+  'icons/icon-v2-192.png',
+  'icons/icon-v2-512.png',
+  'icons/apple-touch-icon-v2.png'
 ];
 
 // Trusted third-party hosts whose static assets are safe to cache
@@ -164,8 +166,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'MiracardiacHealth', {
       body: data.body || 'You have a new update.',
-      icon: 'icons/icon.svg',
-      badge: 'icons/icon.svg',
+      icon: 'icons/icon-v2.svg',
+      badge: 'icons/icon-v2.svg',
       data: { url: data.url || 'Dashboard.html' }
     })
   );

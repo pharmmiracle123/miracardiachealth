@@ -27,11 +27,11 @@
     <div class="blob w-48 h-48 bg-emerald-300 top-10 -right-12" style="animation-delay:-3s"></div>
     <div class="relative max-w-md mx-auto px-5 pt-8 pb-16 text-center">
       <a href="home.html" class="inline-flex items-center gap-2">
-        <img class="site-logo w-11 h-11 rounded-2xl object-contain shadow" src="icons/icon.svg" alt="MH" />
+        <img class="site-logo w-11 h-11 rounded-2xl object-contain shadow" src="icons/icon-v2.svg" alt="MH" />
         <span class="font-extrabold text-xl">Miracardiac<span class="text-emerald-200">Health</span></span>
       </a>
-      <h1 class="text-2xl font-extrabold mt-6">Sign in with Google</h1>
-      <p class="text-sm text-white/90 mt-1">Every account is a <strong>Patient</strong> account. Doctors use the separate Doctor Inbox.</p>
+      <h1 class="text-2xl font-extrabold mt-6">Sign in</h1>
+      <p class="text-sm text-white/90 mt-1">Patients, doctors, pharmacists and hospital staff sign in here with email and password, or with Google.</p>
     </div>
   </section>
 
@@ -39,15 +39,24 @@
     <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6">
       <div id="loginMsg" class="hidden mb-4 rounded-xl px-3 py-2.5 text-xs font-medium"></div>
 
+      <form id="emailForm" class="space-y-3" novalidate>
+        <div><label for="em" class="block text-xs font-semibold text-slate-600 mb-1">Email address</label>
+          <input id="em" type="email" inputmode="email" autocomplete="username" required placeholder="you@example.com" class="w-full border-[1.5px] border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-teal-500"></div>
+        <div><label for="pw" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <div class="relative"><input id="pw" type="password" autocomplete="current-password" required placeholder="Your password" class="w-full border-[1.5px] border-slate-200 rounded-xl px-4 py-3 pr-16 text-sm focus:outline-none focus:border-teal-500">
+          <button type="button" id="eye" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-teal-700">Show</button></div></div>
+        <label class="flex items-center gap-2 text-xs text-slate-600"><input id="keep" type="checkbox" class="accent-teal-600"> Keep me signed in (only on your own phone)</label>
+        <button id="emBtn" type="submit" class="w-full bg-teal-600 text-white rounded-xl py-3.5 text-sm font-bold active:scale-[.98] transition">Sign in</button>
+        <div class="flex justify-between text-xs"><button type="button" id="forgot" class="font-semibold text-teal-700">Forgot password?</button><a href="Register.html" class="font-semibold text-teal-700">Create patient account</a></div>
+      </form>
+      <div class="flex items-center gap-3 my-5 text-[11px] text-slate-400"><span class="flex-1 h-px bg-slate-200"></span>or<span class="flex-1 h-px bg-slate-200"></span></div>
+
       <button id="googleBtn" type="button" class="w-full flex items-center justify-center gap-3 border-[1.5px] border-slate-200 rounded-xl py-3.5 text-sm font-semibold hover:bg-slate-50 active:scale-[.98] transition">
         <svg class="ic" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
         Continue with Google
       </button>
 
-      <p class="text-center text-[11px] text-slate-500 mt-5 leading-relaxed">
-        Google is the only sign-in method. You will be registered as a <strong>Patient</strong>.
-        Doctors reply in <a href="doctor-inbox.html" class="text-teal-700 font-semibold">Doctor Inbox</a> (whitelist emails only).
-      </p>
+      <p class="text-center text-[11px] text-slate-500 mt-5 leading-relaxed">Doctor, pharmacist and hospital accounts are created by the administrator. After 5 wrong passwords, sign-in pauses for 5 minutes.</p>
       <p class="text-center mt-4"><a href="home.html" class="text-xs font-semibold text-slate-500">← Back to home</a></p>
       <p class="text-[10px] text-slate-400 text-center mt-3 px-2">By continuing you agree to our <a href="terms.html" class="underline">Terms</a> and <a href="privacy.html" class="underline">Privacy Policy</a>.</p>
     </div>
@@ -55,9 +64,9 @@
 
   <script type="module">
     import {auth, db, googleProvider, signInWithPopup, signOut, onAuthStateChanged,
-      doc, getDoc, setDoc, serverTimestamp, applyPlatformBranding} from './js/config.js';
+      doc, getDoc, setDoc, serverTimestamp, applyPlatformBranding, updateDoc, signInWithEmailAndPassword, sendPasswordResetEmail} from './js/config.js';
     applyPlatformBranding();
-    import { signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { signInWithRedirect, getRedirectResult, setPersistence, browserLocalPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
     const $ = (id) => document.getElementById(id);
     const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -93,18 +102,37 @@
     }
 
     /** Always Patient — doctors are only whitelist emails on doctor-inbox.html */
+    /** Admin-approved pharmacist emails: only a Google-verified email can claim one. */
+    async function pharmacistInvite(user) {
+      if (!user.emailVerified || !user.email) return null;
+      try {
+        const s = await withTimeout(getDoc(doc(db, 'staffInvites', user.email.toLowerCase())), 4000);
+        return s.exists() && s.data().role === 'pharmacist' ? s.data() : null;
+      } catch (_) { return null; }
+    }
+    function inviteFields(inv) {
+      const f = { role: 'pharmacist', status: 'active' };
+      if (inv.hospitalId) f.hospitalId = inv.hospitalId;
+      if (inv.hospitalName) f.hospitalName = inv.hospitalName;
+      return f;
+    }
+
     async function ensurePatientProfile(user) {
       const ref = doc(db, 'users', user.uid);
       try {
         const snap = await withTimeout(getDoc(ref), 4000);
         if (snap.exists()) {
           const data = snap.data() || {};
-          // Force patient role for public Google sign-in (never promote to doctor here)
-          if (data.role !== 'patient' && data.role !== 'admin') {
-            await withTimeout(setDoc(ref, { role: 'patient', updatedAt: serverTimestamp() }, { merge: true }), 4000);
+          if (data.role === 'patient') { // earlier sign-up as patient, now on the pharmacist list
+            const inv = await pharmacistInvite(user);
+            if (inv) {
+              const up = { ...inviteFields(inv), updatedAt: serverTimestamp() };
+              try { await withTimeout(updateDoc(ref, up), 4000); return { ...data, ...up }; } catch (e) { console.warn('invite claim', e); }
+            }
           }
-          return { ...data, role: (data.role === 'admin' ? 'admin' : 'patient') };
+          return data; // never change an existing role (staff keep their role)
         }
+        const inv = await pharmacistInvite(user);
         const base = {
           uid: user.uid,
           email: (user.email || '').toLowerCase(),
@@ -113,13 +141,15 @@
           phone: user.phoneNumber || '',
           role: 'patient',
           status: 'active',
-          provider: 'google',
+          ...(inv ? inviteFields(inv) : {}),
+          ...(inv ? { name: user.displayName || '' } : {}),
+          provider: (user.providerData[0]?.providerId || 'password').replace('.com', ''),
           consent: true,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         };
         try { await withTimeout(setDoc(ref, base), 4000); }
-        catch { await withTimeout(setDoc(ref, { ...base, status: 'pending' }), 4000); }
+        catch { const { hospitalId, hospitalName, ...rest } = base; await withTimeout(setDoc(ref, { ...rest, status: 'pending' }), 4000); }
         return base;
       } catch (e) {
         console.warn('Profile check skipped', e);
@@ -127,18 +157,19 @@
       }
     }
 
-    let going = false;
+    let going = false, lastProfile = null;
     async function goNext(user) {
       if (going) return;
       going = true;
       $('googleBtn').disabled = true;
-      showMsg('Signed in as Patient. Opening…', 'ok');
+      showMsg('Signed in. Opening…', 'ok');
       // Never block navigation for more than ~1.5s on profile write
       try {
         const p = await Promise.race([
           ensurePatientProfile(user),
-          new Promise(resolve => setTimeout(() => resolve(null), 1500))
+          new Promise(resolve => setTimeout(() => resolve(null), 3500))
         ]);
+        lastProfile = p;
         if (p && ['suspended', 'rejected'].includes(p.status)) {
           try { await signOut(auth); } catch (_) {}
           showMsg(p.status === 'suspended' ? 'Account suspended. Contact support.' : 'Account not approved.');
@@ -149,8 +180,41 @@
       } catch (e) { console.warn(e); }
       // Make sure the sign-in is fully saved in the browser BEFORE leaving this page
       try { await auth.authStateReady?.(); await user.getIdToken(); } catch (_) {}
-      setTimeout(() => { location.replace(nextUrl()); }, 700);
+      setTimeout(() => { location.replace(!params.get('next') && lastProfile && lastProfile.role === 'pharmacist' && ['active', 'approved'].includes(lastProfile.status) ? 'pharmacist-desk.html' : nextUrl()); }, 700);
     }
+
+    /* ---------- Email + password sign-in (with lock-out after 5 wrong attempts) ---------- */
+    const LK = 'mh_login_fail';
+    const fails = () => { try { return JSON.parse(localStorage.getItem(LK) || '[]').filter(t => Date.now() - t < 6e5); } catch { return []; } };
+    const lockLeft = () => { const f = fails(); return f.length >= 5 ? Math.ceil((3e5 - (Date.now() - f[f.length - 1])) / 1000) : 0; };
+    $('eye').addEventListener('click', () => { const p = $('pw'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; $('eye').textContent = s ? 'Hide' : 'Show'; });
+    $('emailForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const w = lockLeft();
+      if (w > 0) return showMsg('Too many attempts. Try again in ' + Math.ceil(w / 60) + ' minute(s).');
+      const email = $('em').value.trim().toLowerCase(), pw = $('pw').value;
+      if (!email || !pw) return showMsg('Enter your email and password.');
+      $('emBtn').disabled = true; showMsg('Signing in…', 'ok');
+      try {
+        try { await setPersistence(auth, $('keep').checked ? browserLocalPersistence : browserSessionPersistence); } catch (_) {}
+        const cred = await signInWithEmailAndPassword(auth, email, pw);
+        localStorage.removeItem(LK);
+        await goNext(cred.user);
+      } catch (err) {
+        const f = fails(); f.push(Date.now()); try { localStorage.setItem(LK, JSON.stringify(f)); } catch (_) {}
+        const c = (err && err.code) || '';
+        showMsg(['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(c)
+          ? 'Email or password is incorrect.'
+          : c === 'auth/too-many-requests' ? 'Too many attempts. Wait a few minutes or reset your password.' : friendlyError(err));
+        $('emBtn').disabled = false;
+      }
+    });
+    $('forgot').addEventListener('click', async () => {
+      const email = $('em').value.trim().toLowerCase();
+      if (!email) return showMsg('Type your email address above first, then tap Forgot password.');
+      try { await sendPasswordResetEmail(auth, email); } catch (_) {}
+      showMsg('If that email has an account, a password reset link has been sent.', 'ok');
+    });
 
     $('googleBtn').addEventListener('click', async () => {
       showMsg('Connecting to Google…', 'ok');

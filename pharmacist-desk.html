@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pharmacist Desk | MiracardiacHealth</title><meta name="theme-color" content="#0d9488">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png">
 <style>
 :root{--p:#0d9488;--pd:#0f766e;--bg:#f4f7f9;--c:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--r:#dc2626;--ok:#16a34a;--a:#f59e0b;--s:0 1px 3px #0f172a14,0 4px 14px #0f172a0d}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1220;--c:#131c2e;--t:#e6edf3;--m:#94a3b8;--b:#22304a;--s:0 1px 3px #0006}}
@@ -94,21 +94,22 @@ details{background:var(--c);border:1px solid var(--b);border-radius:16px;padding
  <div id="w_out"></div>
 </section>
 
-<section id="t-rec" hidden><div class="card"><h3>Recently opened codes</h3><p class="m">Stored only on this device.</p><div id="recl"></div><button class="btn l" id="recc">Clear list</button></div></section>
-<p class="disc">Calculators support, not replace, professional judgement. Verify every result and follow the master formulation record. Never share patient information with outside websites.</p>
+<section id="t-rec" hidden><div class="card"><h3>Recently opened codes</h3><p class="m">Codes only, no patient details. Cleared automatically when the session locks out.</p><div id="recl"></div><button class="btn l" id="recc">Clear list</button></div></section>
+<p class="disc">Calculators support, not replace, professional judgement. Verify every result and follow the master formulation record. Prescriptions are visible only to staff of the issuing hospital; every lookup is logged.</p>
 </div>
 <div class="mod" id="mod"><div class="bar"><b>Prescription image</b><input type="range" id="z" min="0.5" max="4" step="0.1" value="1"><button class="btn l s" id="rot">⟳ Rotate</button><a class="btn l s" id="dl" download="prescription.jpg">⬇ Save</a><button class="btn r s" id="mx">✕ Close</button></div><div class="st"><img id="mi" alt="Prescription"></div></div>
 
 <script type="module">
 import{db,requireRole,escapeHtml as esc,doc,serverTimestamp,getDoc,updateDoc}from'./js/config.js';
+import{hospitalOf,hospitalName,audit,lockout,startPrivacy,confirmIdentity}from'./js/rx-security.js';
 const $=id=>document.getElementById(id),Q=s=>document.querySelectorAll(s);
 const me=await requireRole(['pharmacist','admin','doctor']);if(!me)throw new Error('redirect');
-const isPh=me.role!=='doctor',myName=me.name||me.fullName||me.displayName||me.email||'Pharmacist';
-$('who').textContent=myName+' · '+me.role;$('w_by').value=myName;
+const isPh=me.role!=='doctor',isAd=me.role==='admin',myName=me.name||me.fullName||me.displayName||me.email||'Pharmacist';
+startPrivacy({purge:['mh_ws','mh_rx_recent']});
+$('who').textContent=myName+' · '+me.role+' · '+hospitalName(me);$('w_by').value=myName;
 /* ---------- tabs ---------- */
 function tab(t){Q('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['rx','calc','ws','rec'].forEach(k=>$('t-'+k).hidden=k!==t);if(t==='rec')recent();if(t==='ws')wsDraw();scrollTo(0,0)}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
-if(!isPh){$('find').hidden=true;$('out').innerHTML='<div class="card m">Prescription lookup is for pharmacists. Doctors can write prescriptions on the Prescriptions page and use the calculators here.</div>'}
 /* ---------- helpers ---------- */
 const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN};
 const f=x=>{if(!isFinite(x))return'—';const a=Math.abs(x);return(a>=100?x.toFixed(1):a>=1?x.toFixed(2):x.toPrecision(3)).replace(/\.?0+$/,'')};
@@ -118,31 +119,39 @@ const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return 
 const fmtD=d=>d?new Date(d).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}):'';
 /* ---------- Prescription lookup ---------- */
 let cur=null;
-const label=r=>(r.status==='issued'?'<span class="pill i">✅ Issued</span>':'<span class="pill p">⏳ Pending</span>')+(r.outCount?` <span class="m">· ${+r.outCount} out of stock${r.outNote?': '+esc(r.outNote):''}</span>`:'');
+const label=r=>(r.status==='issued'?'<span class="pill i">✅ Issued</span>':r.status==='revoked'?'<span class="pill" style="background:#fee2e2;color:#991b1b">⛔ Revoked</span>':'<span class="pill p">⏳ Pending</span>')+(r.outCount?` <span class="m">· ${+r.outCount} out of stock${r.outNote?': '+esc(r.outNote):''}</span>`:'');
 function sheet(code,r,cls=''){const dt=r.createdAt?.toDate?r.createdAt.toDate():new Date();const img=String(r.image||'').startsWith('data:image/jpeg;base64,');
-return`<div class="sheet ${cls}" id="rxs"><h2><img src="icons/icon-192.png" alt="">MIRACARDIAC HEALTH <span style="margin-left:auto;font-size:11px;color:#64748b;font-weight:600">PRESCRIPTION</span></h2><hr>
+return`<div class="sheet ${cls}" id="rxs"><h2><img src="icons/icon-v2-192.png" alt="">MIRACARDIAC HEALTH <span style="margin-left:auto;font-size:11px;color:#64748b;font-weight:600">PRESCRIPTION</span></h2><hr>
 <div class="code">${esc(code)}</div><p style="margin:6px 0"><b>Patient:</b> ${esc(r.patient)} ${esc(r.age||'')}<br><b>Diagnosis:</b> ${esc(r.dx||'—')}<br><b>Date:</b> ${dt.toLocaleString('en-NG')}</p>
 <div class="rxs">℞</div><div class="rxt">${esc(r.text||'')||'<span style="color:#64748b">See attached prescription image.</span>'}</div>${img?`<img class="img" id="rximg" alt="Prescription image (tap to enlarge)" src="${esc(r.image)}">`:''}<hr>
-<p style="margin:0"><b>Prescriber:</b> ${esc(r.doctorName||'')}<br>Signature: ______________________</p><p style="margin:8px 0 0">${label(r)}${r.status==='issued'&&r.handledByName?`<br><span style="font-size:11.5px">Dispensed by ${esc(r.handledByName)}</span>`:''}</p></div>`}
+<p style="margin:0"><b>Prescriber:</b> ${esc(r.doctorName||'')}${isAd?' · '+esc(r.hospitalId||'miracardiac'):''}<br>Signature: ______________________</p>${r.expiresAt?.toDate?`<p style="margin:6px 0 0;font-size:11.5px">Valid until ${r.expiresAt.toDate().toLocaleDateString('en-NG')}</p>`:''}<p style="margin:8px 0 0">${label(r)}${r.status==='issued'&&r.handledByName?`<br><span style="font-size:11.5px">Dispensed by ${esc(r.handledByName)}</span>`:''}</p><p style="margin:10px 0 0;font-size:10.5px;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:6px">Viewed by ${esc(myName)} · ${esc(hospitalName(me))} · ${new Date().toLocaleString('en-NG')} · Confidential: handle per patient-privacy policy</p></div>`}
+const locked=r=>!isAd&&(r.status==='issued'||r.status==='revoked');
 function view(code,r){cur={code,r};recAdd(code,r);
-$('out').innerHTML=sheet(code,r)+`<div class="card" style="display:flex;flex-wrap:wrap"><button class="btn" id="pr">🖨 Print / Save PDF</button><button class="btn l" id="cp">📋 Copy Rx text</button><button class="btn l" id="cc">Copy code</button><button class="btn o" id="tw">🧮 Compound this</button></div>
-<div class="card"><h3>Dispensing status</h3><div class="g2"><div><label>Status</label><select id="st"><option value="pending">Pending</option><option value="issued">Issued</option></select></div><div><label>Items out of stock</label><select id="oc">${[...Array(11).keys()].map(i=>`<option>${i}</option>`).join('')}</select></div></div><label>Which drugs are out of stock?</label><input id="on" maxlength="200"><button class="btn" id="sv">Save status</button></div>`;
-$('st').value=r.status||'pending';$('oc').value=r.outCount||0;$('on').value=r.outNote||'';
-$('pr').onclick=()=>{$('rxs').classList.add('pr');print();setTimeout(()=>$('rxs').classList.remove('pr'),500)};
-$('cp').onclick=()=>copy(`Rx ${code}\nPatient: ${r.patient} ${r.age||''}\nDx: ${r.dx||'-'}\n\n${r.text||''}`);$('cc').onclick=()=>copy(code);
+$('out').innerHTML=(r.refOnly?'<div class="card"><b>📁 Reference copy.</b> The 30-day dispensing code has expired. Do not dispense from this copy; ask the doctor for a new prescription.</div>':'')+sheet(code,r)+`<div class="card" style="display:flex;flex-wrap:wrap"><button class="btn" id="pr">🖨 Print / Save PDF</button><button class="btn l" id="cp">📋 Copy Rx text</button><button class="btn l" id="cc">Copy code</button><button class="btn o" id="tw">🧮 Compound this</button></div>
+${isPh&&!r.refOnly?`<div class="card"><h3>Dispensing status</h3>${locked(r)?'<p class="m">🔒 Locked. This prescription was already '+(r.status==='revoked'?'revoked':'dispensed')+'. Only an admin can change it.</p>':''}<div class="g2"><div><label>Status</label><select id="st"${locked(r)?' disabled':''}><option value="pending">Pending</option><option value="issued">Issued</option>${isAd?'<option value="revoked">Revoked (admin)</option>':''}</select></div><div><label>Items out of stock</label><select id="oc">${[...Array(11).keys()].map(i=>`<option>${i}</option>`).join('')}</select></div></div><label>Which drugs are out of stock?</label><input id="on" maxlength="200"><button class="btn" id="sv"${locked(r)?' disabled':''}>Save status</button></div>`:''}`;
+if(isPh&&!r.refOnly){$('st').value=r.status||'pending';$('oc').value=r.outCount||0;$('on').value=r.outNote||''}
+$('pr').onclick=()=>{audit(me,'print',code);$('rxs').classList.add('pr');print();setTimeout(()=>$('rxs').classList.remove('pr'),500)};
+$('cp').onclick=()=>{audit(me,'copy',code);copy(`Rx ${code}\nPatient: ${r.patient} ${r.age||''}\nDx: ${r.dx||'-'}\n\n${r.text||''}`)};$('cc').onclick=()=>copy(code);
 $('tw').onclick=()=>{const w=LS('mh_ws',{});Object.assign(w,{code,patient:r.patient||'',note:(w.note?w.note+'\n':'')+'Rx: '+(r.text||'(image)')});SV('mh_ws',w);tab('calc');toast('Rx details copied to worksheet. Add ingredients from the calculators.')};
 const im=$('rximg');if(im)im.onclick=()=>{$('mi').src=r.image;$('dl').href=r.image;rot=0;zoom(1);$('mod').classList.add('on')};
-if(!isPh)return;$('sv').onclick=async()=>{const u={status:$('st').value,outCount:+$('oc').value,outNote:$('on').value.trim(),handledBy:me.uid,handledAt:serverTimestamp()};
- try{await updateDoc(doc(db,'rxCodes',code),u);view(code,{...r,...u,handledByName:myName});toast('Status saved')}catch(e){fail(e)}}}
+if(!isPh||r.refOnly)return;$('sv').onclick=async()=>{const u={status:$('st').value,outCount:+$('oc').value,outNote:$('on').value.trim(),handledBy:me.uid,handledAt:serverTimestamp()};
+ if(u.status==='revoked'&&!confirm('Revoke this prescription? The code will stop being dispensable.'))return;
+ try{await updateDoc(doc(db,'rxCodes',code),u);audit(me,'status:'+u.status,code);view(code,{...r,...u,handledByName:myName});toast('Status saved')}catch(e){fail(e)}}}
 const toast=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;z-index:200;font-size:13px;max-width:90vw';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copy not available')}};
-const fail=e=>alert(e.code==='permission-denied'?'Permission denied. Ask the admin to approve your account and publish the latest Firestore rules.':e.message);
+const fail=e=>alert(e.code==='permission-denied'?'Not allowed. The prescription may be locked, expired, or belong to another hospital, or your account is not approved.':e.message);
 let rot=0;const zoom=v=>{$('z').value=v;$('mi').style.transform=`rotate(${rot}deg) scale(${v})`};$('z').oninput=()=>zoom(+$('z').value);$('rot').onclick=()=>{rot=(rot+90)%360;zoom(+$('z').value)};$('mx').onclick=()=>$('mod').classList.remove('on');
 $('code').oninput=e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
 $('find').onsubmit=async ev=>{ev.preventDefault();const code=$('code').value.trim().toUpperCase();if(code.length<6)return toast('Code has 6 characters');
- try{const s=await getDoc(doc(db,'rxCodes',code));s.exists()?view(code,s.data()):toast('No prescription with that code')}catch(e){fail(e)}};
-function recAdd(c,r){const l=LS('mh_rx_recent',[]).filter(x=>x.c!==c);l.unshift({c,p:r.patient||'',s:r.status||'pending',t:Date.now()});SV('mh_rx_recent',l.slice(0,25))}
-function recent(){const l=LS('mh_rx_recent',[]);$('recl').innerHTML=l.length?l.map(x=>`<div class="rec" data-c="${esc(x.c)}"><div><b style="font-family:ui-monospace,monospace;letter-spacing:.1em">${esc(x.c)}</b> · ${esc(x.p)}<br><span class="m">${new Date(x.t).toLocaleString('en-NG')}</span></div><span class="pill ${x.s==='issued'?'i':'p'}">${x.s==='issued'?'Issued':'Pending'}</span></div>`).join(''):'<p class="m">Nothing yet.</p>'}
+ const w=lockout.remaining();if(w)return alert('Too many wrong codes. Try again in '+Math.ceil(w/60)+' minute(s).');
+ try{let s=null;try{s=await getDoc(doc(db,'rxCodes',code))}catch(e){if(e.code!=='permission-denied')throw e}
+ if(s&&s.exists()){lockout.reset();audit(me,'open',code);return view(code,s.data())}
+ const h=await getDoc(doc(db,'prescriptions',code));if(!h.exists())throw{code:'permission-denied'};
+ if(!(await confirmIdentity()))return toast('Identity not confirmed');
+ lockout.reset();audit(me,'open-reference',code);view(code,{...h.data(),refOnly:true,status:'reference'})}
+ catch(e){if(e.code==='permission-denied'){lockout.fail();audit(me,'denied',code,false);$('out').innerHTML='';toast('No prescription available to your account with that code')}else fail(e)}};
+function recAdd(c,r){const l=LS('mh_rx_recent',[]).filter(x=>x.c!==c);l.unshift({c,s:r.status||'pending',t:Date.now()});SV('mh_rx_recent',l.slice(0,25))}
+function recent(){const l=LS('mh_rx_recent',[]);$('recl').innerHTML=l.length?l.map(x=>`<div class="rec" data-c="${esc(x.c)}"><div><b style="font-family:ui-monospace,monospace;letter-spacing:.1em">${esc(x.c)}</b><br><span class="m">${new Date(x.t).toLocaleString('en-NG')}</span></div><span class="pill ${x.s==='issued'?'i':'p'}">${x.s==='issued'?'Issued':'Pending'}</span></div>`).join(''):'<p class="m">Nothing yet.</p>'}
 $('recl').onclick=async e=>{const r=e.target.closest('.rec');if(!r)return;tab('rx');$('code').value=r.dataset.c;$('find').requestSubmit()};$('recc').onclick=()=>{SV('mh_rx_recent',[]);recent()};
 /* ---------- Calculators ---------- */
 let brows=[{n:'',a:'',u:'mg'}];
@@ -186,7 +195,7 @@ $('w_rows').onclick=e=>{const x=e.target.dataset.x;if(x!=null){wrows.splice(x,1)
 $('w_chips').onclick=e=>{if(e.target.tagName==='BUTTON'){const w=LS('mh_ws',{});w.stor=((w.stor?w.stor+'. ':'')+e.target.textContent);SV('mh_ws',w);toast('Added to label: '+e.target.textContent)}};
 $('w_clr').onclick=()=>{if(confirm('Clear the worksheet?')){const by=$('w_by').value;SV('mh_ws',{by});wsDraw();$('w_out').innerHTML=''}};
 $('w_prev').onclick=()=>{const w=wsSave();const rows=w.rows.filter(r=>r.n||r.a);
- $('w_out').innerHTML=`<div class="sheet pr" id="wsx"><h2><img src="icons/icon-192.png" alt="">MIRACARDIAC HEALTH <span style="margin-left:auto;font-size:11px;color:#64748b">COMPOUNDING RECORD</span></h2><hr>
+ $('w_out').innerHTML=`<div class="sheet pr" id="wsx"><h2><img src="icons/icon-v2-192.png" alt="">MIRACARDIAC HEALTH <span style="margin-left:auto;font-size:11px;color:#64748b">COMPOUNDING RECORD</span></h2><hr>
  <p style="margin:0"><b>Rx code:</b> ${esc(w.code||'—')} &nbsp; <b>Patient:</b> ${esc(w.patient||'—')}<br><b>Preparation:</b> ${esc(w.prod||'—')} (${esc(w.form)}) &nbsp; <b>Qty:</b> ${esc(w.qty||'—')}<br><b>Prepared:</b> ${new Date().toLocaleDateString('en-NG')} &nbsp; <b>BUD:</b> ${w.bud?fmtD(w.bud):'—'}</p>
  <table style="margin-top:8px"><tr><th>Ingredient</th><th>Amount</th><th>Lot</th><th>Expiry</th></tr>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${esc(r.a)}</td><td>${esc(r.l)}</td><td>${r.e?fmtD(r.e):''}</td></tr>`).join('')||'<tr><td colspan="4">—</td></tr>'}</table>
  <p style="margin:8px 0 0"><b>Method / notes:</b><br><span style="white-space:pre-wrap">${esc(w.note||'—')}</span></p>

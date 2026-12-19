@@ -779,8 +779,8 @@ async function showMsgNotification(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const opts = {
       body: (body || 'New message').slice(0, 120),
-      icon: 'icons/icon.svg',
-      badge: 'icons/icon.svg',
+      icon: 'icons/icon-v2.svg',
+      badge: 'icons/icon-v2.svg',
       tag: 'mc-chat-msg',
       renotify: true,
       vibrate: [100, 50, 100],

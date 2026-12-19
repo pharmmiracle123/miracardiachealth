@@ -50,6 +50,26 @@ function isOwner(userId) {
 return isSignedIn() && request.auth.uid == userId;
 }
 
+function inviteRef() { return /databases/$(database)/documents/staffInvites/$(request.auth.token.email.lower()); }
+function hasInvite() {
+  return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email != null
+    && exists(inviteRef()) && get(inviteRef()).data.role == 'pharmacist';
+}
+function matchesInvite(d) {
+  return hasInvite() && d.role == 'pharmacist' && d.status == 'active'
+    && d.get('hospitalId', '') == get(inviteRef()).data.get('hospitalId', '')
+    && d.get('hospitalName', '') == get(inviteRef()).data.get('hospitalName', '');
+}
+
+// Admin-managed list of pharmacist emails. A person whose VERIFIED (Google) email is on the list becomes a pharmacist when they sign in.
+match /staffInvites/{email} {
+  allow read: if isAdmin() || (isSignedIn() && request.auth.token.email_verified == true && email == request.auth.token.email.lower());
+  allow create, update: if isAdmin() && request.resource.data.role == 'pharmacist'
+    && request.resource.data.email == email
+    && request.resource.data.keys().hasOnly(['email', 'role', 'hospitalId', 'hospitalName', 'addedBy', 'addedAt']);
+  allow delete: if isAdmin();
+}
+
 match /users/{userId} {
   allow read: if isSignedIn() && (isOwner(userId) || isAdmin() || isSupport());
 
@@ -57,17 +77,20 @@ match /users/{userId} {
   // Staff roles may be created as pending by the owner (secondary-app flow)
   // Admin may create any user document (staff onboarding)
   allow create: if
-    (isOwner(userId) && (
+    (isOwner(userId) && !('hospitalId' in request.resource.data) && !('hospitalName' in request.resource.data) && (
       (request.resource.data.role == 'patient' && request.resource.data.status in ['active', 'pending'])
       || (request.resource.data.role in ['doctor', 'pharmacist', 'support', 'nurse', 'surgeon', 'lab', 'radiologist', 'counselor', 'anaesthetist']
           && request.resource.data.status == 'pending')
     ))
+    || (isOwner(userId) && matchesInvite(request.resource.data) && request.resource.data.email.lower() == request.auth.token.email.lower())
     || isAdmin()
     || (isAdminEmail() && request.resource.data.role == 'admin' && request.resource.data.status == 'active');
 
   // Owner can edit own non-role fields; admin (or admin-email) can change anything including role
   allow update: if (isOwner(userId)
-      && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status', 'isAdmin']))
+      && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status', 'isAdmin', 'hospitalId', 'hospitalName']))
+    || (isOwner(userId) && resource.data.role == 'patient' && matchesInvite(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status', 'hospitalId', 'hospitalName', 'updatedAt']))
     || isAdmin()
     || (isAdminEmail() && isOwner(userId));
 
@@ -212,29 +235,75 @@ allow delete: if isAdmin();
 }
 
 match /prescriptions/{rxId} {
-allow read: if isSignedIn() && (
-resource.data.patientId == request.auth.uid
-|| resource.data.doctorId == request.auth.uid
+// PERMANENT clinical record, kept for years. NOT readable by patients.
+// Readable only by: the prescribing doctor, doctors/pharmacists of the SAME hospital (users/{uid}.hospitalId), and admins.
+// No expiry check here (the 30-day limit only applies to dispensing via rxCodes).
+allow get: if isSignedIn() && (
+resource.data.doctorId == request.auth.uid
 || isAdmin()
-|| (isPharmacist() && resource.data.pharmacyId != null));
-allow create: if isSignedIn() && (isDoctor() || isAdmin());
-allow update: if isSignedIn() && (resource.data.doctorId == request.auth.uid || isAdmin());
-allow delete: if isAdmin();
+|| ((isDoctor() || isPharmacist()) && rxSameHospital()));
+// Only doctors can LIST (history screen), only their own hospital. Pharmacists open one record by typing its code.
+allow list: if isSignedIn() && (
+resource.data.doctorId == request.auth.uid
+|| isAdmin()
+|| (isDoctor() && resource.data.hospitalId == myHospital()));
+allow create: if isSignedIn() && (isDoctor() || isAdmin())
+&& request.resource.data.doctorId == request.auth.uid
+&& request.resource.data.hospitalId is string
+&& (isAdmin() || request.resource.data.hospitalId == myHospital())
+&& request.resource.data.createdAt == request.time
+&& request.resource.data.rxDate is timestamp
+&& request.resource.data.rxDate <= request.time
+&& !('patientId' in request.resource.data)
+&& request.resource.data.get('image', '').size() < 950000;
+// Never edited by doctors, never deleted. Admin corrections only.
+allow update: if isAdmin();
+allow delete: if false;
 }
 
-// Code prescriptions: opened only by typing the code, never listed by pharmacies
+// Code prescriptions - hospital-scoped. Opened only by typing the code, never listed by pharmacies.
+// Users without a hospitalId belong to the MiracardiacHealth network ('miracardiac').
+// Only admins (below, via the users rules) can assign hospitalId, so staff cannot move themselves into another hospital.
+function myHospital() { return userDoc().get('hospitalId', 'miracardiac'); }
+function rxSameHospital() { return resource.data.get('hospitalId', 'miracardiac') == myHospital(); }
+function rxLive() { return !('expiresAt' in resource.data) || request.time < resource.data.expiresAt; }
+
 match /rxCodes/{code} {
-  allow get: if isPharmacist() || isAdmin()
-    || (isSignedIn() && resource.data.doctorId == request.auth.uid);
+  allow get: if isAdmin()
+    || (isSignedIn() && resource.data.doctorId == request.auth.uid)
+    || ((isPharmacist() || isDoctor()) && rxSameHospital() && rxLive());
   allow list: if isSignedIn() && (resource.data.doctorId == request.auth.uid || isAdmin());
   allow create: if (isDoctor() || isAdmin())
     && request.resource.data.doctorId == request.auth.uid
-    && request.resource.data.status == 'pending';
-  allow update: if (isPharmacist() || isAdmin())
+    && request.resource.data.status == 'pending'
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.hospitalId is string
+    && (isAdmin() || request.resource.data.hospitalId == myHospital())
+    && request.resource.data.expiresAt is timestamp
+    && request.resource.data.expiresAt > request.time
+    && request.resource.data.expiresAt <= request.time + duration.value(90, 'd')
+    && request.resource.data.get('image', '').size() < 950000;
+  // Pharmacist (same hospital) or admin. Once issued the record is locked; only an admin can reopen or revoke.
+  allow update: if ((isPharmacist() && rxSameHospital() && rxLive()) || isAdmin())
     && request.resource.data.diff(resource.data).affectedKeys()
        .hasOnly(['status','outCount','outNote','handledBy','handledAt'])
-    && request.resource.data.status in ['pending','issued'];
+    && request.resource.data.status in ['pending','issued','revoked']
+    && request.resource.data.handledBy == request.auth.uid
+    && request.resource.data.handledAt == request.time
+    && (resource.data.status != 'issued' || isAdmin())
+    && (resource.data.status != 'revoked' || isAdmin())
+    && (request.resource.data.status != 'revoked' || isAdmin());
   allow delete: if isAdmin();
+}
+
+// Immutable audit trail of every prescription lookup. Admin read only.
+match /rxAccessLog/{logId} {
+  allow read: if isAdmin();
+  allow create: if (isPharmacist() || isDoctor() || isAdmin())
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.at == request.time
+    && request.resource.data.keys().hasOnly(['uid','role','name','hospitalId','code','action','ok','at']);
+  allow update, delete: if false;
 }
 
 match /payments/{payId} {

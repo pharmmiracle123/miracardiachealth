@@ -144,7 +144,7 @@ async function uploadToCloudinary(file, folder = "miracardiac") {
 }
 
 // Default logo (local). Overridden by Admin → Settings → Logo when set.
-const DEFAULT_LOGO = "icons/icon.svg";
+const DEFAULT_LOGO = "icons/icon-v2.svg";
 
 /**
  * Load platform settings (logo etc.) once and apply to every .site-logo img on the page.

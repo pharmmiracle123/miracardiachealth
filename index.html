@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Install MiracardiacHealth</title><meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#0d948866,transparent),radial-gradient(700px 400px at -10% 30%,#1d4ed855,transparent),#0D1117;color:#e6edf3;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 20px 40px}
 main{max-width:980px;margin:auto;display:grid;gap:36px;grid-template-columns:1fr;align-items:center;padding-top:28px}
@@ -27,7 +27,6 @@ h1{font-size:clamp(28px,6vw,42px);line-height:1.05;margin:18px 0 12px;letter-spa
 <h1>Your doctor,<br><span>in your pocket.</span></h1>
 <p class="sub">Chat with licensed doctors, order medicines, book appointments and prepare for MBBS exams. One app on every device.</p>
 <button class="cta" id="go">Install app</button>
-<a class="cta ghost" id="apk" href="downloads/MiracardiacHealth.apk" download style="display:none">⬇ Download Android APK</a>
 <ol class="steps" id="steps"></ol>
 <p class="note" id="note"></p>
 <div class="os" id="os"></div>
@@ -60,7 +59,7 @@ function show(k){cur=k;const[p,label,steps,note]=P[k];
  $('go').textContent=(k==='android'||k==='ios'||dp)?label+(k==='ios'?'':' for '+p):'Show install steps';
  $('go').textContent=k==='ios'?'Install on iPhone':label==='Install app'?'Install for '+p:label;
  $('steps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');
- $('note').textContent=note;$('apk').style.display=k==='android'?'inline-flex':'none';
+ $('note').textContent=note;
  document.querySelectorAll('#os button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
 $('go').onclick=async()=>{if(dp&&cur!=='ios'){dp.prompt();await dp.userChoice;dp=null}else $('steps').classList.add('show')};
 show(det);
