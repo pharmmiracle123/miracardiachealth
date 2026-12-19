@@ -16,7 +16,7 @@ async function notify(title, body, url) {
   navigator.vibrate?.([150, 80, 150]);
   if (window.Notification?.permission === 'granted') {
     const reg = await navigator.serviceWorker?.ready;
-    reg?.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url } });
+    reg?.showNotification(title, { body, icon: 'icons/icon-v2-192.png', badge: 'icons/icon-v2-192.png', data: { url } });
   }
 }
 
