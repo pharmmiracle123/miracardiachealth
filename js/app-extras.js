@@ -1,4 +1,4 @@
-// Live notifications, install button, quick menu and photo banner
+// Live notifications, quick menu and photo banner
 import { auth, db, onAuthStateChanged, collection, query, where, onSnapshot, doc, getDoc } from './config.js';
 
 const ADMINS = ['onyekamiracle08@gmail.com','onyekaudechukwum@gmail.com','onyekamiracle08@yahoo.com','onyekaudechukwum@yahoo.com','admin@miracardiachealth.com'];
