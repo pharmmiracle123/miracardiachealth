@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.miracardiachealth.twa",
+        "sha256_cert_fingerprints": ["9A:AD:34:7F:64:03:3C:5E:46:EF:40:CE:BD:C3:A4:63:24:BF:98:E2:AD:6A:83:23:FD:E9:6F:A7:14:9D:80:92"]
+      }
+    }]
