@@ -89,6 +89,23 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Care Flow (staff)",
+      "short_name": "Care Flow",
+      "url": "care-hub.html",
+      "icons": [
+        {
+          "src": "icons/icon-v2-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
+  ],
+  "prefer_related_applications": false,
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }

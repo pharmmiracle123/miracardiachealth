@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Accounts | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="care-hub.html" aria-label="Back">←</a><div><h1>💳 Accounts</h1><small id="hosp">Cost only · mark Paid or Pending</small></div><span class="live"><i></i>LIVE</span></div></div></div>
+<div class="w main">
+<div class="tabs" id="tabs"><button data-t="find" class="on">🔎 Payment code</button><button data-t="all">📒 All bills</button><button data-t="sum">📊 Summary</button></div>
+<section data-p="find">
+<form class="card" id="ff" autocomplete="off"><h3>🔎 Find a payment code</h3><p class="m">Type the code from the patient (PB-… pharmacy, LB-… lab, SB-… surgery). You see the cost only.</p>
+<input id="fq" class="code" maxlength="8" placeholder="PB-7K2M9" style="font-size:1.5rem"><button class="btn">Show cost</button></form><div id="out"></div></section>
+<section data-p="all" hidden><div class="card"><div class="tabs" id="flt" style="box-shadow:none;margin-bottom:8px"><button data-t="x" data-f="all" class="on">All</button><button data-t="x" data-f="pending">⏳ Pending</button><button data-t="x" data-f="paid">✓ Paid</button></div><div id="list"></div></div></section>
+<section data-p="sum" hidden><div class="card"><div class="kp" id="kp"></div></div><div class="card"><h3>Collected · last 7 days</h3><div class="bars" id="bars" style="margin-bottom:22px"></div></div><div class="card"><h3>By unit</h3><div id="dept"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<script type="module">
+import {boot,$,esc,when,ms,hid,toast,confetti,audit,watch,normCode,tabs,statusPill,money,isToday,db,doc,getDoc,updateDoc,serverTimestamp} from './js/ops.js';
+const me=await boot({roles:['accountant'],title:'the Accounts unit'});const H=hid(me);tabs($('tabs'));
+const DN={pharmacy:'💊 Pharmacy',lab:'🧪 Laboratory',surgery:'🔪 Surgery'};
+let ALL=[],FLT='all';
+watch('bills',H,l=>{ALL=l;drawAll();drawSum();if(CUR&&l.find(b=>b.id===CUR))card(l.find(b=>b.id===CUR))});
+let CUR=null;
+$('ff').onsubmit=async e=>{e.preventDefault();const c=normCode($('fq').value);if(!c)return;
+ try{const s=await getDoc(doc(db,'bills',c));if(!s.exists())return $('out').innerHTML='<div class="card empty"><big>🔎</big>No payment code like that in your hospital.</div>';audit(me,'bill-open',c);CUR=c;card({id:s.id,...s.data()})}catch(err){toast('Look-up failed: '+(err.code||err.message),'err')}};
+function card(b){
+ const paid=b.status==='paid';
+ $('out').innerHTML=`<div class="card" style="text-align:center"><div class="m">${DN[b.dept]||esc(b.dept)} · ${esc(b.id)}</div><div style="font:800 46px/1.1 ui-monospace,Menlo,monospace;margin:8px 0;color:var(--pd)">${money(b.amount)}</div><div>${statusPill(b.status)}</div><div class="m" style="margin-top:6px">Raised ${when(b.createdAt)}${paid?'<br>Paid '+when(b.paidAt)+' · '+esc(b.method||'')+(b.receiptNo?' · Receipt '+esc(b.receiptNo):'')+'<br>Received by '+esc(b.paidByName||''):''}</div>
+ ${paid?`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn l" onclick="print()">🖨️ Print receipt</button><button class="btn r" id="pend">↩ Set back to Pending</button></div>`
+ :`<div class="g2" style="text-align:left;margin-top:8px"><div><label>Payment method</label><select id="mt"><option>Cash</option><option>POS</option><option>Bank transfer</option><option>BHIS / insurance</option></select></div><div><label>Receipt / reference no.</label><input id="rn" maxlength="30"></div></div>
+ <div style="display:flex;gap:10px;justify-content:center;margin-top:6px"><button class="btn" id="paid" style="min-width:130px">✓ Paid</button><button class="btn o" id="pend" style="min-width:130px">⏳ Pending</button></div>`}</div>`;
+ const set=async(d,msg)=>{try{await updateDoc(doc(db,'bills',b.id),d);audit(me,'bill-'+d.status,b.id);toast(msg,'ok');if(d.status==='paid')confetti()}catch(e){toast('Could not save: '+(e.code||e.message),'err')}};
+ if($('paid'))$('paid').onclick=()=>set({status:'paid',paidAt:serverTimestamp(),paidBy:me.uid,paidByName:me.name,method:$('mt').value,receiptNo:$('rn').value.trim(),note:''},'Marked PAID — Pharmacy / Lab can now see it');
+ $('pend').onclick=()=>set({status:'pending',paidAt:null,paidBy:null,paidByName:null,method:null,receiptNo:null,note:''},'Marked Pending');
+}
+$('flt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;FLT=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawAll()};
+function drawAll(){const l=ALL.filter(b=>FLT==='all'||b.status===FLT).slice(0,100);
+ $('list').innerHTML=l.length?l.map(b=>`<div class="item"><div class="cl" data-b="${esc(b.id)}"><b>${esc(b.id)} <span class="m">· ${DN[b.dept]||''}</span></b><span class="m">${when(b.createdAt)}</span></div><div style="text-align:right"><b>${money(b.amount)}</b><br>${statusPill(b.status)}</div></div>`).join(''):'<div class="empty"><big>📒</big>No bills</div>'}
+$('list').onclick=e=>{const c=e.target.closest('[data-b]');if(c){document.querySelector('#tabs [data-t=find]').click();CUR=c.dataset.b;$('fq').value=CUR;card(ALL.find(b=>b.id===CUR))}};
+function drawSum(){
+ const paid=ALL.filter(b=>b.status==='paid'),pend=ALL.filter(b=>b.status!=='paid');
+ const sum=a=>a.reduce((x,b)=>x+(b.amount||0),0);
+ $('kp').innerHTML=`<div><b>${money(sum(paid.filter(b=>isToday(b.paidAt))))}</b><span>Collected today</span></div><div><b>${money(sum(pend))}</b><span>Pending (${pend.length})</span></div><div><b>${money(sum(paid))}</b><span>Collected total</span></div><div><b>${ALL.filter(b=>isToday(b.createdAt)).length}</b><span>Codes today</span></div>`;
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),vals=days.map(d=>sum(paid.filter(b=>new Date(ms(b.paidAt)).toDateString()===d.toDateString())));const mx=Math.max(...vals,1);
+ $('bars').innerHTML=days.map((d,i)=>`<div style="height:${Math.max(4,vals[i]/mx*100)}%"><span>${vals[i]?Math.round(vals[i]/1000)+'k':''}</span><em>${d.toLocaleDateString('en-GB',{weekday:'short'})}</em></div>`).join('');
+ $('dept').innerHTML=Object.keys(DN).map(k=>{const a=ALL.filter(b=>b.dept===k);return `<div class="item"><div><b>${DN[k]}</b><span class="m">${a.length} codes · ${a.filter(b=>b.status==='paid').length} paid</span></div><b>${money(sum(a.filter(b=>b.status==='paid')))}</b></div>`}).join('');
+}
+</script></body></html>

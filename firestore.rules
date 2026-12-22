@@ -79,7 +79,7 @@ match /users/{userId} {
   allow create: if
     (isOwner(userId) && !('hospitalId' in request.resource.data) && !('hospitalName' in request.resource.data) && (
       (request.resource.data.role == 'patient' && request.resource.data.status in ['active', 'pending'])
-      || (request.resource.data.role in ['doctor', 'pharmacist', 'support', 'nurse', 'surgeon', 'lab', 'radiologist', 'counselor', 'anaesthetist']
+      || (request.resource.data.role in ['doctor', 'pharmacist', 'support', 'nurse', 'surgeon', 'lab', 'radiologist', 'counselor', 'anaesthetist', 'bhis', 'accountant', 'him']
           && request.resource.data.status == 'pending')
     ))
     || (isOwner(userId) && matchesInvite(request.resource.data) && request.resource.data.email.lower() == request.auth.token.email.lower())
@@ -489,6 +489,88 @@ match /doctorPresence/{emailId} {
     && request.resource.data.email is string
     && request.resource.data.email.lower() == request.auth.token.email.lower();
   allow delete: if isAdmin();
+}
+
+// ========== CARE FLOW: BHIS desk, Pharmacy, Lab, Surgery, Accounts, Health Information Management ==========
+// Every record carries hospitalId and staff only see their own hospital (users/{uid}.hospitalId; none = 'miracardiac' network).
+// Roles: bhis, pharmacist, lab, surgeon/anaesthetist, accountant, him, doctor, admin.
+function opsHosp() { return isAdmin() || resource.data.hospitalId == myHospital(); }
+function opsNewHosp() { return isAdmin() || request.resource.data.get('hospitalId', 'miracardiac') == myHospital(); }
+function isTheatre() { return isRole('surgeon') || isRole('anaesthetist'); }
+// Everyone who may see clinical care records (the Accountant is NOT in this list: they see cost only, from /bills)
+function careStaff() { return isAdmin() || isDoctor() || isPharmacist() || isRole('bhis') || isRole('him') || isRole('lab') || isTheatre(); }
+function stamped() { return request.resource.data.createdAt == request.time && request.resource.data.createdBy == request.auth.uid; }
+
+// BHIS case = the code raised by the BHIS office for one patient visit. Departments attach their work to it.
+match /bhisCases/{caseId} {
+  allow read: if careStaff() && (isAdmin() || opsHosp());
+  allow create: if (isRole('bhis') || isAdmin()) && opsNewHosp() && stamped() && request.resource.data.status == 'open';
+  allow update: if (isRole('bhis') || isAdmin()) && (isAdmin() || opsHosp());
+  allow delete: if isAdmin();
+}
+
+// A prescription code attached to a patient (BHIS case). Doc id = prescription code.
+match /rxLinks/{rxCode} {
+  allow read: if careStaff() && (isAdmin() || opsHosp());
+  allow create: if (isDoctor() || isPharmacist() || isRole('him') || isRole('bhis') || isAdmin()) && opsNewHosp() && stamped();
+  allow update, delete: if isAdmin();
+}
+
+// COST ONLY - what the Accounts unit sees. No drug, test or procedure details here.
+// Pharmacy / Lab / Surgery raise a bill (status 'pending'); only the Accountant (or admin) can mark it paid or pending.
+match /bills/{billCode} {
+  allow read: if (careStaff() || isRole('accountant')) && (isAdmin() || opsHosp());
+  allow create: if (isPharmacist() || isRole('lab') || isTheatre() || isAdmin()) && opsNewHosp() && stamped()
+    && request.resource.data.status == 'pending' && request.resource.data.amount is number
+    && request.resource.data.amount >= 0 && request.resource.data.dept in ['pharmacy', 'lab', 'surgery'];
+  allow update: if ((isRole('accountant') && opsHosp()) || isAdmin())
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paidAt', 'paidBy', 'paidByName', 'method', 'receiptNo', 'note'])
+    && request.resource.data.status in ['pending', 'paid'];
+  allow delete: if isAdmin();
+}
+
+// Pharmacy detail (medicines + prices). Doc id = pharmacy bill code. Medicines can only be handed out once the bill is PAID.
+match /pharmacyRecords/{billCode} {
+  allow read: if (isPharmacist() || isRole('bhis') || isRole('him') || isDoctor() || isAdmin()) && (isAdmin() || opsHosp());
+  allow create: if (isPharmacist() || isAdmin()) && opsNewHosp() && stamped() && request.resource.data.status == 'awaiting-payment';
+  allow update: if (isPharmacist() || isAdmin()) && (isAdmin() || opsHosp())
+    && (request.resource.data.status != 'dispensed'
+        || get(/databases/$(database)/documents/bills/$(billCode)).data.status == 'paid');
+  allow delete: if isAdmin();
+}
+
+match /labRecords/{id} {
+  allow read: if careStaff() && (isAdmin() || opsHosp());
+  allow create: if (isRole('lab') || isAdmin()) && opsNewHosp() && stamped();
+  // Results are released only after the lab bill is PAID (set by Accounts).
+  allow update: if (isRole('lab') || isAdmin()) && (isAdmin() || opsHosp())
+    && (request.resource.data.status != 'resulted' || !('billCode' in request.resource.data)
+        || get(/databases/$(database)/documents/bills/$(request.resource.data.billCode)).data.status == 'paid');
+  allow delete: if isAdmin();
+}
+
+match /surgeryRecords/{id} {
+  allow read: if careStaff() && (isAdmin() || opsHosp());
+  allow create: if (isTheatre() || isAdmin()) && opsNewHosp() && stamped();
+  allow update: if (isTheatre() || isAdmin()) && (isAdmin() || opsHosp());
+  allow delete: if isAdmin();
+}
+
+// Health Information Management: the folder register (folder number, shelf, who has the folder).
+match /healthFolders/{id} {
+  allow read: if careStaff() && (isAdmin() || opsHosp());
+  allow create: if (isRole('him') || isAdmin()) && opsNewHosp() && stamped();
+  allow update: if (isRole('him') || isAdmin()) && (isAdmin() || opsHosp());
+  allow delete: if isAdmin();
+}
+
+// Immutable audit trail of folder look-ups, retrievals and payment changes. Admin read only.
+match /opsAudit/{id} {
+  allow read: if isAdmin();
+  allow create: if (careStaff() || isRole('accountant')) && request.resource.data.uid == request.auth.uid
+    && request.resource.data.at == request.time
+    && request.resource.data.keys().hasOnly(['uid', 'role', 'name', 'hospitalId', 'action', 'ref', 'at']);
+  allow update, delete: if false;
 }
 
 match /{document=**} {

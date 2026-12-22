@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Surgery & Theatre | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="care-hub.html" aria-label="Back">←</a><div><h1>🔪 Surgery & Theatre</h1><small id="hosp">Book · cost · operation notes</small></div><span class="live"><i></i>LIVE</span></div></div></div>
+<div class="w main">
+<div class="tabs" id="tabs"><button data-t="new" class="on">➕ Book surgery</button><button data-t="work">🔪 Theatre list</button></div>
+<section data-p="new">
+<div class="card"><h3>① Patient (BHIS code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
+<form class="card" id="f" hidden><h3>② Procedure</h3>
+<label>Procedure *</label><input name="proc" required maxlength="120" placeholder="e.g. Appendicectomy">
+<div class="g2"><div><label>Urgency</label><select name="urg"><option>Elective</option><option>Emergency</option></select></div><div><label>Anaesthesia</label><select name="an"><option>General</option><option>Spinal</option><option>Local</option><option>Sedation</option></select></div></div>
+<div class="g2"><div><label>Surgeon *</label><input name="sur" required maxlength="60"></div><div><label>Anaesthetist</label><input name="ana" maxlength="60"></div></div>
+<div class="g2"><div><label>Theatre</label><input name="th" maxlength="30" placeholder="Theatre 1"></div><div><label>Date and time</label><input name="dt" type="datetime-local"></div></div>
+<label>Pre-operative notes</label><textarea name="pre" maxlength="500"></textarea>
+<label>Surgery cost ₦ (Accounts will see this only)</label><input name="cost" type="number" inputmode="decimal" min="0" placeholder="0">
+<button class="btn o" id="go">🔪 Book and raise payment code</button><div id="tk"></div></form>
+</section>
+<section data-p="work" hidden><div class="card"><div class="kp" id="kp"></div></div><div class="card"><h3>🔪 Theatre list</h3><div id="list"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<script type="module">
+import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,updateDoc,serverTimestamp} from './js/ops.js';
+const me=await boot({roles:['surgeon','anaesthetist'],title:'the Surgery unit'});const H=hid(me);tabs($('tabs'));let K=null;
+$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No BHIS code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('f').hidden=false}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
+$('f').onsubmit=async e=>{e.preventDefault();if(!K)return;const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim(),cost=Number(g('cost'))||0;
+ $('go').disabled=true;
+ const rec=(billCode)=>({billCode,caseCode:K.id,bhisNo:K.bhisNo,patient:K.patient,procedure:g('proc'),urgency:g('urg'),anaesthesia:g('an'),surgeon:g('sur'),anaesthetist:g('ana'),theatre:g('th'),whenText:g('dt')?new Date(g('dt')).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'',preOp:g('pre'),cost,status:'scheduled',hospitalId:H,createdBy:me.uid,createdByName:me.name});
+ try{let id;
+  if(cost>0)id=await createWithCode('bills','SB',{dept:'surgery',amount:cost,status:'pending',hospitalId:H,createdBy:me.uid,createdByName:me.name},async bid=>{await createWithCode('surgeryRecords','SR',rec(bid))});
+  else{await createWithCode('surgeryRecords','SR',rec(''));id=null}
+  audit(me,'surgery-book',id||K.id);confetti();
+  $('tk').innerHTML=(id?ticket(id,'SURGERY PAYMENT CODE',['Amount to pay: <b>'+money(cost)+'</b>','Take this code to the Accounts unit']):'<div class="note">Surgery booked (no cost entered).</div>')+'<button class="btn l" type="button" onclick="location.reload()">➕ Next patient</button>';
+ }catch(err){toast('Could not book: '+(err.code||err.message),'err');$('go').disabled=false}};
+let REC=[],BILL={};
+watch('surgeryRecords',H,l=>{REC=l;draw()});watch('bills',H,l=>{BILL={};l.forEach(b=>BILL[b.id]=b);draw()});
+function draw(){
+ $('kp').innerHTML=`<div><b>${REC.filter(r=>r.status==='scheduled').length}</b><span>Scheduled</span></div><div><b>${REC.filter(r=>r.status==='done'&&isToday(r.doneAt)).length}</b><span>Done today</span></div><div><b>${REC.filter(r=>r.status==='done').length}</b><span>Total done</span></div>`;
+ $('list').innerHTML=REC.length?REC.slice(0,60).map(r=>{const b=BILL[r.billCode];return `<div class="item" style="flex-direction:column;align-items:flex-start"><div style="display:flex;justify-content:space-between;width:100%;gap:8px"><div><b>${esc(r.procedure)}</b><span class="m">${esc(r.patient)} · ${esc(r.urgency)} · ${esc(r.theatre||'')} ${esc(r.whenText||'')}<br>Surgeon ${esc(r.surgeon)}${r.anaesthetist?' · Anaes. '+esc(r.anaesthetist):''}</span></div><div style="text-align:right">${statusPill(r.status)}<br>${b?statusPill(b.status):''}</div></div>
+ ${r.status==='scheduled'?`<div style="width:100%"><textarea data-o="${esc(r.id)}" placeholder="Operation notes / outcome" maxlength="800"></textarea><input data-c="${esc(r.id)}" placeholder="Complications (if any)" maxlength="200" style="margin-top:6px"><div style="display:flex;gap:8px"><button class="btn s" data-done="${esc(r.id)}" style="margin-top:8px">✅ Mark surgery done</button><button class="btn s r" data-x="${esc(r.id)}" style="margin-top:8px">Cancel</button></div></div>`:r.outcome?`<div class="note" style="width:100%">${esc(r.outcome)}${r.complications?'<br>Complications: '+esc(r.complications):''}</div>`:''}</div>`}).join(''):'<div class="empty"><big>🔪</big>No surgeries booked</div>';
+}
+$('list').onclick=async e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-x]');if(!d&&!x)return;const id=(d||x).dataset.done||x.dataset.x;
+ try{if(d){const o=document.querySelector(`[data-o="${id}"]`).value.trim();if(!o)return toast('Write the operation notes first','err');await updateDoc(doc(db,'surgeryRecords',id),{status:'done',outcome:o,complications:document.querySelector(`[data-c="${id}"]`).value.trim(),doneBy:me.uid,doneByName:me.name,doneAt:serverTimestamp()});confetti();toast('Surgery recorded','ok')}
+ else{await updateDoc(doc(db,'surgeryRecords',id),{status:'cancelled',cancelledAt:serverTimestamp()});toast('Cancelled','ok')}audit(me,'surgery-update',id)}catch(err){toast('Could not save: '+(err.code||err.message),'err')}};
+</script></body></html>

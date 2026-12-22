@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Laboratory | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="care-hub.html" aria-label="Back">←</a><div><h1>🧪 Laboratory</h1><small id="hosp">Requests · cost · results</small></div><span class="live"><i></i>LIVE</span></div></div></div>
+<div class="w main">
+<div class="tabs" id="tabs"><button data-t="new" class="on">➕ New request</button><button data-t="work">🧪 Worklist</button></div>
+<section data-p="new">
+<div class="card"><h3>① Patient (BHIS code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
+<div class="card" id="c2" hidden><h3>② Tests and cost</h3><div class="chips" id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+<table class="tbl"><thead><tr><th>Test</th><th style="width:96px">Cost ₦</th><th style="width:26px"></th></tr></thead><tbody id="rows"></tbody></table>
+<button class="btn s l" id="add" style="margin-top:8px">＋ Other test</button>
+<label>Sample / clinical note</label><input id="note" maxlength="200" placeholder="e.g. fasting sample, suspected malaria">
+<div class="tot"><span>Total to pay</span><b id="tot">₦0</b></div><button class="btn o" id="raise">🧾 Raise payment code</button><div id="tk"></div></div>
+</section>
+<section data-p="work" hidden><div class="card"><div class="kp" id="kp"></div></div><div class="card"><h3>🧪 Worklist</h3><p class="m">Results can be released once Accounts marks the payment code Paid.</p><div id="list"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<script type="module">
+import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,updateDoc,serverTimestamp} from './js/ops.js';
+const me=await boot({roles:['lab'],title:'the Laboratory'});const H=hid(me);tabs($('tabs'));
+const COMMON=['Full blood count','Malaria parasite','Widal test','Urinalysis','Random blood sugar','Genotype','Blood group','HIV screening','Hepatitis B (HBsAg)','Pregnancy test','Stool M/C/S','Lipid profile','Liver function','Kidney function','Packed cell volume'];
+let K=null,rows=[];
+$('chips').innerHTML=COMMON.map(t=>`<button class="btn s l" data-t="${esc(t)}" style="margin:0">${esc(t)}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rows.push({name:b.dataset.t,price:''});draw()}};
+$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No BHIS code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('c2').hidden=false;if(!rows.length)draw()}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
+function draw(){$('rows').innerHTML=rows.map((r,i)=>`<tr><td><input data-k="name" data-i="${i}" value="${esc(r.name)}"></td><td><input data-k="price" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(r.price)}" placeholder="0"></td><td><button class="btn s l" data-del="${i}" style="padding:6px 8px">✕</button></td></tr>`).join('');tot()}
+const tot=()=>{const t=rows.reduce((a,r)=>a+(Number(r.price)||0),0);$('tot').textContent=money(t);return t};
+$('rows').oninput=e=>{const i=e.target.dataset.i;if(i!=null){rows[i][e.target.dataset.k]=e.target.value;tot()}};
+$('rows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+d.dataset.del,1);draw()}};
+$('add').onclick=()=>{rows.push({name:'',price:''});draw()};
+$('raise').onclick=async()=>{const tests=rows.filter(r=>r.name.trim()).map(r=>({name:r.name.trim(),price:Number(r.price)||0}));
+ if(!K)return toast('Find the patient first','err');if(!tests.length)return toast('Add at least one test','err');
+ const amount=tests.reduce((a,t)=>a+t.price,0);if(amount<=0)return toast('Enter the cost of the tests','err');
+ $('raise').disabled=true;
+ try{const id=await createWithCode('bills','LB',{dept:'lab',amount,status:'pending',hospitalId:H,createdBy:me.uid,createdByName:me.name},
+  async bid=>{await createWithCode('labRecords','LR',{billCode:bid,caseCode:K.id,bhisNo:K.bhisNo,patient:K.patient,tests,note:$('note').value.trim(),total:amount,status:'processing',hospitalId:H,createdBy:me.uid,createdByName:me.name})});
+  audit(me,'lab-bill',id);confetti();
+  $('tk').innerHTML=ticket(id,'LAB PAYMENT CODE',['Amount to pay: <b>'+money(amount)+'</b>','Take this code to the Accounts unit'])+'<button class="btn l" onclick="location.reload()">➕ Next patient</button>';
+ }catch(e){toast('Could not raise: '+(e.code||e.message),'err');$('raise').disabled=false}};
+
+let REC=[],BILL={},prev={};
+watch('labRecords',H,l=>{REC=l;drawW()});
+watch('bills',H,l=>{BILL={};l.forEach(b=>{BILL[b.id]=b;if(prev[b.id]&&prev[b.id]!=='paid'&&b.status==='paid'){confetti();toast('💳 '+b.id+' PAID — you can release the result','ok')}prev[b.id]=b.status});drawW()});
+function drawW(){
+ const paid=r=>(BILL[r.billCode]||{}).status==='paid';
+ $('kp').innerHTML=`<div><b>${REC.filter(r=>r.status!=='resulted').length}</b><span>In progress</span></div><div><b>${REC.filter(r=>r.status!=='resulted'&&paid(r)).length}</b><span>Paid · release</span></div><div><b>${REC.filter(r=>r.status==='resulted'&&isToday(r.resultedAt)).length}</b><span>Resulted today</span></div>`;
+ $('list').innerHTML=REC.length?REC.slice(0,60).map(r=>`<div class="item" style="align-items:flex-start;flex-direction:column"><div style="display:flex;justify-content:space-between;width:100%;gap:8px"><div><b>${esc(r.patient)} <span class="m">· ${esc(r.billCode)}</span></b><span class="m">${(r.tests||[]).map(t=>esc(t.name)).join(', ')}<br>${money(r.total)} · ${when(r.createdAt)}</span></div><div style="text-align:right">${statusPill(r.status)}<br>${paid(r)?'<span class="pill g">✓ Paid</span>':'<span class="pill p">⏳ Unpaid</span>'}</div></div>
+  ${r.status==='resulted'?`<div class="note" style="width:100%;background:#ecfdf5;border-color:#a7f3d0;color:#065f46">${esc(r.resultText)}${r.abnormal?' · ⚠ abnormal':' · within normal limits'}</div>`:paid(r)?`<div style="width:100%"><textarea data-r="${esc(r.id)}" placeholder="Enter the result / findings" maxlength="1500"></textarea><label style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" data-a="${esc(r.id)}" style="width:auto"> Abnormal result</label><button class="btn s" data-rel="${esc(r.id)}" style="margin-top:8px">✅ Release result</button></div>`:'<div class="m">Waiting for Accounts to mark the payment code Paid.</div>'}</div>`).join(''):'<div class="empty"><big>🧪</big>No lab requests yet</div>';
+}
+$('list').onclick=async e=>{const b=e.target.closest('[data-rel]');if(!b)return;const id=b.dataset.rel,t=document.querySelector(`[data-r="${id}"]`).value.trim();if(!t)return toast('Type the result first','err');
+ b.disabled=true;try{await updateDoc(doc(db,'labRecords',id),{status:'resulted',resultText:t,abnormal:document.querySelector(`[data-a="${id}"]`).checked,resultedBy:me.uid,resultedByName:me.name,resultedAt:serverTimestamp()});audit(me,'lab-result',id);toast('Result released','ok');confetti()}catch(err){toast('Could not release: '+(err.code==='permission-denied'?'payment not confirmed yet':err.message),'err');b.disabled=false}};
+</script></body></html>

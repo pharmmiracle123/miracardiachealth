@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Health Information | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="care-hub.html" aria-label="Back">←</a><div><h1>🗄️ Health Information</h1><small id="hosp">Folders · retrieval · statistics</small></div><span class="live"><i></i>LIVE</span></div></div></div>
+<div class="w main">
+<div class="tabs" id="tabs"><button data-t="reg" class="on">🗄️ Register folder</button><button data-t="ret">📤 Retrieve & track</button><button data-t="stat">📊 Statistics</button></div>
+<section data-p="reg">
+<div class="card"><h3>📥 Cases waiting for a folder</h3><p class="m">BHIS codes raised without a folder yet. Tap one to register it.</p><div id="wait"></div></div>
+<form class="card" id="f" autocomplete="off"><h3>🗄️ Register a patient folder</h3>
+<label>BHIS code *</label><div style="display:flex;gap:8px"><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.3rem"><button type="button" class="btn s" id="bhgo" style="margin-top:0">Find</button></div><div id="bhout"></div>
+<div class="g2"><div><label>Hospital folder number *</label><input name="fno" required maxlength="30" placeholder="e.g. MCH/2026/01458"></div><div><label>Shelf / location</label><input name="loc" maxlength="40" placeholder="Bay 3 · Shelf B"></div></div>
+<div class="g2"><div><label>Folder type</label><select name="ft"><option>New folder</option><option>Returning patient</option><option>Merged / re-opened</option></select></div><div><label>Diagnosis (coded)</label><input name="dx" maxlength="80" placeholder="e.g. Malaria · B54"></div></div>
+<label>Notes</label><input name="note" maxlength="200"><button class="btn" id="go">🗄️ Save folder</button></form>
+</section>
+<section data-p="ret" hidden>
+<div class="card"><input id="q" placeholder="🔍 Folder no., BH code, BHIS no. or patient name"><div id="list" style="margin-top:6px"></div></div></section>
+<section data-p="stat" hidden>
+<div class="card"><div class="kp" id="kp"></div></div>
+<div class="card"><h3>Patients registered · last 7 days</h3><div class="bars" id="bars" style="margin-bottom:22px"></div></div>
+<div class="card"><h3>By visit type</h3><div id="vt"></div></div>
+<div class="card"><h3>Services delivered</h3><div id="sv"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<script type="module">
+import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,isToday,caseBox,db,doc,updateDoc,serverTimestamp,arrayUnion,collection,query,where,getDocs,limit} from './js/ops.js';
+const me=await boot({roles:['him'],title:'Health Information Management'});const H=hid(me);tabs($('tabs'),t=>{if(t==='stat')stats()});
+let CASES=[],FOLD=[],K=null;
+watch('bhisCases',H,l=>{CASES=l;wait();stat0()});
+watch('healthFolders',H,l=>{FOLD=l;wait();list();stat0()});
+const filed=()=>new Set(FOLD.map(f=>f.caseCode));
+function wait(){const s=filed(),l=CASES.filter(c=>!s.has(c.id)).slice(0,30);
+ $('wait').innerHTML=l.length?l.map(c=>`<div class="item"><div class="cl" data-w="${esc(c.id)}"><b>${esc(c.patient)}</b><span class="m">${esc(c.id)} · BHIS ${esc(c.bhisNo)} · ${esc(c.visitType||'')} · ${when(c.createdAt)}</span></div><span class="pill p">No folder</span></div>`).join(''):'<div class="empty"><big>🎉</big>Every case has a folder</div>'}
+$('wait').onclick=e=>{const w=e.target.closest('[data-w]');if(w){$('bh').value=w.dataset.w;$('bhgo').click();$('f').scrollIntoView({behavior:'smooth'})}};
+$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No BHIS code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c)}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
+$('f').onsubmit=async e=>{e.preventDefault();if(!K)return toast('Find the BHIS code first','err');
+ if(filed().has(K.id))return toast('This case already has a folder','err');
+ const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim();
+ if(FOLD.some(x=>(x.folderNo||'').toLowerCase()===g('fno').toLowerCase()))return toast('That folder number is already registered','err');
+ $('go').disabled=true;
+ try{const id=await createWithCode('healthFolders','FD',{folderNo:g('fno'),location:g('loc'),folderType:g('ft'),diagnosis:g('dx'),note:g('note'),caseCode:K.id,bhisNo:K.bhisNo,patient:K.patient,status:'in-store',holder:'',moves:[],hospitalId:H,createdBy:me.uid,createdByName:me.name});
+  audit(me,'folder-register',id);confetti();toast('Folder '+g('fno')+' registered','ok');e.target.reset();K=null;$('bhout').innerHTML='';$('bh').value='';
+ }catch(err){toast('Could not save: '+(err.code||err.message),'err')}$('go').disabled=false};
+
+$('q').oninput=()=>list();
+function list(){const q=$('q').value.trim().toLowerCase();
+ const l=FOLD.filter(f=>!q||((f.folderNo||'')+' '+(f.caseCode||'')+' '+(f.bhisNo||'')+' '+(f.patient||'')).toLowerCase().includes(q)).slice(0,60);
+ $('list').innerHTML=l.length?l.map(f=>{const out=f.status==='checked-out',late=out&&Date.now()-ms(f.outAt||f.createdAt)>864e5;
+  return `<div class="item" style="flex-direction:column;align-items:flex-start;gap:6px"><div style="display:flex;justify-content:space-between;width:100%;gap:8px"><div><b>${esc(f.patient)}</b><span class="m">Folder <b>${esc(f.folderNo)}</b> · ${esc(f.caseCode)} · ${esc(f.location||'no shelf')}<br>${esc(f.diagnosis||'')}</span></div><div style="text-align:right">${statusPill(f.status)}${late?'<br><span class="pill r">⚠ over 24h</span>':''}</div></div>
+  ${out?`<div class="note" style="width:100%">With <b>${esc(f.holder||'')}</b> since ${when(f.outAt)}${f.purpose?' · '+esc(f.purpose):''}</div><button class="btn s" data-in="${esc(f.id)}">📥 Mark returned</button>`
+   :`<div style="display:flex;gap:6px;width:100%;flex-wrap:wrap"><input data-h="${esc(f.id)}" placeholder="Who is taking it? (unit / name)" maxlength="60" style="flex:2;min-width:140px"><input data-p2="${esc(f.id)}" placeholder="Purpose" maxlength="60" style="flex:1;min-width:100px"><button class="btn s" data-out="${esc(f.id)}">📤 Check out</button></div>`}
+  ${(f.moves||[]).length?`<details style="width:100%"><summary class="m">Movement history (${f.moves.length})</summary><div class="tl">${[...f.moves].reverse().slice(0,8).map(m=>`<div><b>${m.a==='out'?'Checked out':'Returned'}</b> <span class="m">${esc(m.who||'')} ${esc(m.p||'')} · ${new Date(m.t).toLocaleString('en-GB')} · by ${esc(m.by||'')}</span></div>`).join('')}</div></details>`:''}</div>`}).join(''):'<div class="empty"><big>🗄️</big>No folders found</div>'}
+$('list').onclick=async e=>{const o=e.target.closest('[data-out]'),i=e.target.closest('[data-in]');if(!o&&!i)return;const id=(o||i).dataset.out||i.dataset.in;
+ try{if(o){const h=document.querySelector(`[data-h="${id}"]`).value.trim();if(!h)return toast('Enter who is taking the folder','err');
+   await updateDoc(doc(db,'healthFolders',id),{status:'checked-out',holder:h,purpose:document.querySelector(`[data-p2="${id}"]`).value.trim(),outAt:serverTimestamp(),moves:arrayUnion({a:'out',who:h,p:document.querySelector(`[data-p2="${id}"]`).value.trim(),t:Date.now(),by:me.name})});audit(me,'folder-out',id);toast('Folder checked out','ok')}
+  else{await updateDoc(doc(db,'healthFolders',id),{status:'in-store',holder:'',purpose:'',moves:arrayUnion({a:'in',who:'',p:'',t:Date.now(),by:me.name})});audit(me,'folder-return',id);toast('Folder returned to store','ok')}
+ }catch(err){toast('Could not save: '+(err.code||err.message),'err')}};
+
+/* statistics */
+let SV={ph:[],lab:[],sur:[]};
+const all=async c=>{try{const s=await getDocs(query(collection(db,c),where('hospitalId','==',H),limit(500)));return s.docs.map(d=>d.data())}catch{return[]}};
+async function stats(){[SV.ph,SV.lab,SV.sur]=await Promise.all([all('pharmacyRecords'),all('labRecords'),all('surgeryRecords')]);stat0()}
+function stat0(){
+ const inStore=FOLD.filter(f=>f.status==='in-store').length,out=FOLD.length-inStore,days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+ const v=days.map(d=>CASES.filter(c=>new Date(ms(c.createdAt)).toDateString()===d.toDateString()).length),mx=Math.max(...v,1);
+ $('kp').innerHTML=`<div><b>${CASES.filter(c=>isToday(c.createdAt)).length}</b><span>Patients today</span></div><div><b>${CASES.length}</b><span>Cases on record</span></div><div><b>${FOLD.length}</b><span>Folders registered</span></div><div><b>${out}</b><span>Folders checked out</span></div><div><b>${CASES.length?Math.round(CASES.filter(c=>c.verified).length/CASES.length*100):0}%</b><span>Care confirmed by BHIS</span></div><div><b>${(v.reduce((a,b)=>a+b,0)/7).toFixed(1)}</b><span>Avg patients / day</span></div>`;
+ $('bars').innerHTML=days.map((d,i)=>`<div style="height:${Math.max(4,v[i]/mx*100)}%"><span>${v[i]||''}</span><em>${d.toLocaleDateString('en-GB',{weekday:'short'})}</em></div>`).join('');
+ const t={};CASES.forEach(c=>t[c.visitType||'Other']=(t[c.visitType||'Other']||0)+1);
+ $('vt').innerHTML=Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="item"><b>${esc(k)}</b><b>${n}</b></div>`).join('')||'<p class="m">No data yet</p>';
+ $('sv').innerHTML=`<div class="item"><b>💊 Prescriptions dispensed</b><b>${SV.ph.filter(p=>p.status==='dispensed').length}</b></div><div class="item"><b>🧪 Lab results released</b><b>${SV.lab.filter(p=>p.status==='resulted').length}</b></div><div class="item"><b>🔪 Surgeries done</b><b>${SV.sur.filter(p=>p.status==='done').length}</b></div><div class="item"><b>🚩 Cases flagged by BHIS</b><b>${CASES.filter(c=>c.flagged).length}</b></div>`;
+}
+stats();
+</script></body></html>

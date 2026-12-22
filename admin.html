@@ -205,6 +205,10 @@ ANS: Persistently raised blood pressure ≥140/90 mmHg.</div>
                 <option value="counselor">Counselor</option>
                 <option value="support">Customer Care / Support</option>
                 <option value="anaesthetist">Anaesthetist</option>
+                <option value="surgeon">Surgeon</option>
+                <option value="bhis">BHIS Officer</option>
+                <option value="accountant">Accountant (Accounts unit)</option>
+                <option value="him">Health Information Management (Records)</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
@@ -226,6 +230,9 @@ ANS: Persistently raised blood pressure ≥140/90 mmHg.</div>
                 <option>Counseling</option>
                 <option>Customer Care</option>
                 <option>Administration</option>
+                <option>BHIS Desk</option>
+                <option>Accounts</option>
+                <option>Health Information Management</option>
                 <option>Other</option>
               </select>
             </div>
@@ -761,7 +768,7 @@ ANS: Persistently raised blood pressure ≥140/90 mmHg.</div>
           </div>
           <div class="flex items-center gap-2 mt-2">
             <select data-act="user-role" data-id="${u.id}" class="field !w-auto !py-1.5 text-xs" ${self ? 'disabled' : ''}>
-              ${['patient', 'doctor', 'surgeon', 'pharmacist', 'nurse', 'lab', 'radiologist', 'counselor', 'support', 'anaesthetist', 'admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+              ${['patient', 'doctor', 'surgeon', 'pharmacist', 'nurse', 'lab', 'radiologist', 'counselor', 'support', 'anaesthetist', 'bhis', 'accountant', 'him', 'admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
             </select>
             ${self ? '<span class="text-[11px] text-slate-400">(you)</span>' : (
               u.status === 'suspended'

@@ -180,7 +180,9 @@
       } catch (e) { console.warn(e); }
       // Make sure the sign-in is fully saved in the browser BEFORE leaving this page
       try { await auth.authStateReady?.(); await user.getIdToken(); } catch (_) {}
-      setTimeout(() => { location.replace(!params.get('next') && lastProfile && lastProfile.role === 'pharmacist' && ['active', 'approved'].includes(lastProfile.status) ? 'pharmacist-desk.html' : nextUrl()); }, 700);
+      setTimeout(() => { const okStaff = lastProfile && ['active', 'approved'].includes(lastProfile.status);
+        const dest = !params.get('next') && okStaff ? (lastProfile.role === 'pharmacist' ? 'pharmacist-desk.html' : ['bhis','accountant','him'].includes(lastProfile.role) ? 'care-hub.html' : null) : null;
+        location.replace(dest || nextUrl()); }, 700);
     }
 
     /* ---------- Email + password sign-in (with lock-out after 5 wrong attempts) ---------- */

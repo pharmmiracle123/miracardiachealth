@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Care Flow | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="home.html" aria-label="Back">←</a><div><h1>🩺 Care Flow</h1><small id="hosp">One BHIS code · every unit connected</small></div><span class="live"><i></i>LIVE</span></div><div class="pipe" style="margin-top:12px"><span>🏷️ BHIS code</span><em>→</em><span>🩺 Doctor Rx</span><em>→</em><span>💊 Pharmacy cost</span><em>→</em><span>💳 Accounts</span><em>→</em><span>✅ Dispense</span><em>→</em><span>🗄️ Records</span></div></div></div>
+<div class="w main">
+<div class="card" id="me"><h3 id="hi">Care Flow</h3><p class="m" id="sub">Every patient visit travels with one BHIS code.</p></div>
+<div class="flow" id="flow"></div>
+<div class="card" style="margin-top:14px"><h3>How a visit flows</h3><div class="tl"><div><b>1 · BHIS desk</b><div class="m">Raises the BHIS code and fills the patient's details.</div></div><div><b>2 · Doctor</b><div class="m">Writes the prescription. Its code is attached to the patient's BHIS code.</div></div><div><b>3 · Pharmacy / Lab / Surgery</b><div class="m">Fill in their work and the cost. A payment code is raised.</div></div><div><b>4 · Accounts</b><div class="m">Sees the cost only, marks the code <b>Paid</b> or <b>Pending</b> — the unit sees it instantly.</div></div><div><b>5 · Records & BHIS</b><div class="m">Health Information files the folder; BHIS opens the folder and confirms the patient was well taken care of.</div></div></div></div><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<script type="module">
+import {boot,$,esc,ROLE_LABEL} from './js/ops.js';
+const me=await boot({roles:['bhis','pharmacist','lab','surgeon','anaesthetist','accountant','him','doctor'],title:'Care Flow'});
+const N=[
+ ['🏷️','BHIS Desk','Raise BHIS codes, look up patient folders, confirm care','bhis.html',['bhis','doctor','him']],
+ ['🩺','Write prescription','Doctors: write the prescription code for the patient','rx.html',['doctor']],
+ ['💊','Pharmacy','Attach prescription · enter cost · raise payment code · dispense','pharmacy-unit.html',['pharmacist']],
+ ['🧪','Laboratory','Tests, cost and results','lab-unit.html',['lab']],
+ ['🔪','Surgery & Theatre','Book surgery, cost and operation notes','surgery-unit.html',['surgeon','anaesthetist']],
+ ['💳','Accounts','See cost only · mark Paid or Pending','accounts.html',['accountant']],
+ ['🗄️','Health Information','Folders, retrieval and statistics','him.html',['him']]];
+$('hi').textContent='Hello, '+String(me.name||'').split(' ')[0]+' 👋';
+$('sub').textContent=(ROLE_LABEL[me.role]||me.role)+(me.hospitalName?' · '+me.hospitalName:'')+' — open your unit below.';
+$('flow').innerHTML=N.map(([ic,t,d,h,r])=>{const ok=me.isAdmin||r.includes(me.role);return `<a class="node ${ok?'':'lock'}" href="${ok?h:'#'}"><div class="ic">${ic}</div><div><b>${t}</b><small>${d}</small></div><span class="st">${ok?'Open →':'Not your unit'}</span></a>`}).join('');
+</script></body></html>

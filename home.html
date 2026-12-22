@@ -1,5 +1,4 @@
 <!DOCTYPE html><html lang="en"><head>
-<script>try{var a=matchMedia('(display-mode:standalone)').matches||navigator.standalone;if(!a&&!localStorage.getItem('mh-skip'))location.replace('home.html')}catch(e){}</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MiracardiacHealth</title><meta name="theme-color" content="#0d9488">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
@@ -40,17 +39,20 @@ header .g{flex:1;min-width:0}header h1{font-size:20px;line-height:1.25;margin:0;
 details{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px 14px;margin-bottom:8px}summary{font-weight:600;font-size:13.5px;cursor:pointer}details ul{margin:8px 0 0;padding-left:18px;color:var(--m);font-size:13px}details li{margin-bottom:4px}
 .rxpad{display:none;background:linear-gradient(120deg,#0f172a,#134e4a);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:16px}.rxpad h4{margin:0 0 2px;font-size:15px}.rxpad p{margin:0 0 10px;font-size:12.5px;opacity:.85}.rxpad .r{display:flex;gap:8px;flex-wrap:wrap}.rxpad a{background:#fff;color:#0f766e;border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px}.rxpad a.o{background:#f97316;color:#fff}
 .gr{background:linear-gradient(120deg,#fff7ed,#ffedd5);color:#7c2d12;border:1px solid #fed7aa;display:flex;align-items:center;gap:12px;border-radius:16px;padding:14px}.gr i{font-style:normal;font-size:26px}.gr p{margin:0;font-size:13px}.gr b{font-size:14px}.gr button{margin-left:auto;background:#ea580c;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:600;font-size:12.5px}
-.stf{display:none;background:#fef3c7;color:#92400e;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px}.stf a{display:inline-block;background:#92400e;color:#fff;border-radius:9px;padding:6px 11px;margin:6px 6px 0 0;font-weight:600;font-size:12.5px}
+.cf{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#042f2e,#0f766e 55%,#0e7490);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:0 8px 24px #0f766e44}.cf:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(#5eead466,transparent 70%);animation:cfp 3s ease-in-out infinite}@keyframes cfp{50%{transform:scale(1.3);opacity:.6}}.cf span{font-size:28px}.cf b{font-size:15px;display:block}.cf small{font-size:11.5px;opacity:.85}.cf i{margin-left:auto;font-style:normal;font-weight:700;font-size:12.5px;background:#fff;color:#0f766e;border-radius:10px;padding:7px 11px}.stf{display:none;background:#fef3c7;color:#92400e;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px}.stf a{display:inline-block;background:#92400e;color:#fff;border-radius:9px;padding:6px 11px;margin:6px 6px 0 0;font-weight:600;font-size:12.5px}
 .hub{background:linear-gradient(120deg,#4c1d95,#7c3aed);color:#fff;border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}.hub h4{margin:0 0 2px;font-size:15px}.hub p{margin:0;font-size:12.5px;opacity:.9}.hub .btn{margin-left:auto;color:#5b21b6;white-space:nowrap}
 .fine{color:var(--m);font-size:11px;text-align:center;margin:22px 8px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--b);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:50}
 nav a{flex:1;text-align:center;font-size:10.5px;font-weight:600;color:var(--m)}nav a b{display:block;font-size:20px;line-height:1.2}nav a.on{color:var(--p)}
 :focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.inst{display:none;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 8px;padding:12px;border:0;border-radius:14px;background:var(--p);color:#fff;font-weight:700;box-shadow:var(--s)}
 </style></head><body><div class="w">
 <a class="brand" href="home.html" aria-label="MiraCardiac"><img src="logo-full-dark.png" alt="MiraCardiac"></a>
 <header style="padding-top:10px"><div class="g"><h1 id="hi">Hello 👋</h1><p id="dt"></p></div><button class="ib" id="share" aria-label="Share app">🔗</button><a class="ib" href="Update profile.html" aria-label="My profile">👤</a></header>
+<button type="button" class="inst" id="pwaInstall">📲 Install app on this device</button>
 <a class="search" href="doctors.html">🔍 <span>Search doctors, specialties…</span></a>
 <div class="rxpad" id="rxpad"><h4>🧾 Prescription Pad</h4><p id="rxsub">Secure prescriptions, visible only to your hospital.</p><div class="r"><a id="rxw" href="rx.html" style="display:none">✍️ Write prescription</a><a id="rxo" class="o" href="pharmacist-desk.html" style="display:none">🔑 Open a code</a><a id="rxc" href="pharmacist-desk.html" style="display:none">🧮 Compounding</a></div></div>
+<a class="cf" id="cf" href="care-hub.html" style="display:none"><span>🩺</span><div><b>Care Flow</b><small>BHIS · Pharmacy · Lab · Surgery · Accounts · Records</small></div><i>Open →</i></a>
 <div class="stf" id="stf"><b>Staff tools</b><br><a href="hms-hub.html">🏥 HMS Hub</a><a href="pharmacist-desk.html">🧮 Pharmacist Desk</a><a href="rx.html">🧾 Prescriptions</a><a href="admin.html" id="adm" style="display:none">⚙️ Admin</a><a href="admin-security.html" id="ads" style="display:none">🛡️ Security &amp; hospitals</a><a href="admin-prices.html" id="adp" style="display:none">👨‍⚕️ Doctor photos &amp; prices</a></div>
 <a class="sos" href="emergency.html"><span class="e">🚨</span><div><b>Emergency help</b><small>Triage guidance and call 112 / 199</small></div><span class="go">Open</span></a>
 <div class="hero"><small>INSTANT CARE</small><h2>Talk to a licensed doctor</h2><p>Chat, get advice and a prescription in minutes.</p><a class="btn" href="doctors.html">Start consultation</a></div>
@@ -115,8 +117,9 @@ $('share').onclick=()=>sh();
 onAuthStateChanged(auth,async u=>{if(!u)return;greet((u.displayName||'').split(' ')[0]);const em=(u.email||'').toLowerCase();let role='patient';
 try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists())role=s.data().role||'patient'}catch{}
 const staff=!['patient','student',''].includes(role),adm=ADMINS.includes(em)||role==='admin';
-if(staff||adm)$('stf').style.display='block';if(adm){$('adm').style.display=$('adp').style.display=$('ads').style.display='inline-block'}
+if(staff||adm){$('stf').style.display='block';$('cf').style.display='flex'}if(adm){$('adm').style.display=$('adp').style.display=$('ads').style.display='inline-block'}
 const doc_=role==='doctor'||adm,ph_=role==='pharmacist'||adm;
 if(doc_||ph_){$('rxpad').style.display='block';$('rxw').style.display=doc_?'inline-block':'none';$('rxo').style.display=ph_||role==='doctor'?'inline-block':'none';$('rxc').style.display='inline-block';
  const hn=(await getDoc(doc(db,'users',u.uid)).then(s=>s.exists()?s.data():{}).catch(()=>({}))).hospitalName;$('rxsub').textContent=adm?'Admin: you can open every hospital’s prescriptions.':'Only staff of '+(hn||'your hospital')+' can open your prescriptions.'}});
-</script></body></html>
+</script><script src="js/pwa-install.js"></script>
+</body></html>

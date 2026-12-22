@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pharmacy | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="care-hub.html" aria-label="Back">←</a><div><h1>💊 Pharmacy</h1><small id="hosp">Cost · payment code · dispense</small></div><span class="live"><i></i>LIVE</span></div></div></div>
+<div class="w main">
+<div class="tabs" id="tabs"><button data-t="new" class="on">➕ New dispensing</button><button data-t="queue">💳 Payment queue</button></div>
+<section data-p="new">
+<form class="card" id="rxf" autocomplete="off"><h3>① Prescription code</h3><p class="m">Type the code the patient got from the doctor — or skip it for a walk-in.</p>
+<input id="rx" class="code" maxlength="6" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Find prescription</button><button type="button" class="btn l" id="skip">Skip (no code)</button><a class="btn l" style="text-decoration:none" href="pharmacist-desk.html">🧮 Pharmacist Desk</a></div><div id="rxout"></div></form>
+<div class="card" id="c2" hidden><h3>② Attach to the patient's BHIS code</h3><p class="m">Ask the patient for the code raised at the BHIS office (BH-…).</p>
+<input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
+<div class="card" id="c3" hidden><h3>③ Medicines and cost</h3><p class="m">Write each medicine, quantity and price. Accounts will only see the total.</p>
+<table class="tbl"><thead><tr><th>Medicine</th><th style="width:62px">Qty</th><th style="width:96px">Price ₦</th><th style="width:26px"></th></tr></thead><tbody id="rows"></tbody></table>
+<button class="btn s l" id="add" style="margin-top:8px">＋ Add medicine</button>
+<div class="tot"><span>Total to pay</span><b id="tot">₦0</b></div>
+<button class="btn o" id="raise">🧾 Raise payment code</button><div id="tk"></div></div>
+</section>
+<section data-p="queue" hidden>
+<div class="card"><div class="kp" id="kp"></div></div>
+<div class="card"><h3>💳 Payment queue</h3><p class="m">Status updates live when Accounts marks a code Paid. Medicines can be dispensed only after payment.</p><div id="list"></div></div>
+</section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<script type="module">
+import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,getDoc,setDoc,updateDoc,serverTimestamp} from './js/ops.js';
+const me=await boot({roles:['pharmacist'],title:'the Pharmacy unit'});
+const H=hid(me);tabs($('tabs'));
+const S={rx:'',kase:null,items:[{name:'',qty:1,price:''}]};
+
+/* ① prescription */
+$('rxf').onsubmit=async e=>{e.preventDefault();const code=normCode($('rx').value);
+ if(!/^[A-Z0-9]{6}$/.test(code))return toast('Enter the 6-character prescription code','err');
+ try{const s=await getDoc(doc(db,'rxCodes',code));
+  if(!s.exists())throw 0;const r=s.data();audit(me,'rx-open',code);S.rx=code;
+  $('rxout').innerHTML=`<div class="note" style="background:#ecfeff;border-color:#a5f3fc;color:#164e63"><b>${esc(r.patient)}</b> ${esc(r.age||'')} · Dr ${esc(r.doctorName||'')}<br>${esc(r.dx||'')}<div style="white-space:pre-wrap;margin-top:6px;font-weight:600">${esc(r.text||'(see prescription image in the Pharmacist Desk)')}</div></div>`;
+  $('c2').hidden=false;
+  const l=await getDoc(doc(db,'rxLinks',code));S.linked=l.exists();
+  if(l.exists()){$('bh').value=l.data().caseCode;$('bhgo').click()}
+ }catch(err){toast('Prescription not found, expired, or not from your hospital','err')}};
+$('skip').onclick=()=>{S.rx='';$('rxout').innerHTML='<div class="note">Walk-in sale: no prescription code.</div>';$('c2').hidden=false};
+
+/* ② BHIS code */
+$('bhgo').onclick=async()=>{const code=normCode($('bh').value);if(!code)return toast('Enter the BHIS code','err');
+ try{const c=await loadCase(code);if(!c)return toast('No BHIS code like that in your hospital','err');
+  S.kase=c;$('bhout').innerHTML=caseBox(c);
+  if(S.rx&&!S.linked){await setDoc(doc(db,'rxLinks',S.rx),{rxCode:S.rx,caseCode:c.id,bhisNo:c.bhisNo,patient:c.patient,hospitalId:H,via:'pharmacy',createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});S.linked=true;audit(me,'rx-attach',S.rx);toast('Prescription '+S.rx+' attached to '+c.patient,'ok')}
+  $('c3').hidden=false;draw();
+ }catch(err){toast('Could not attach: '+(err.code||err.message),'err')}};
+
+/* ③ items */
+function draw(){
+ $('rows').innerHTML=S.items.map((it,i)=>`<tr><td><input data-k="name" data-i="${i}" value="${esc(it.name)}" placeholder="Drug, strength"></td><td><input data-k="qty" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(it.qty)}"></td><td><input data-k="price" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(it.price)}" placeholder="0"></td><td><button class="btn s l" data-del="${i}" style="padding:6px 8px">✕</button></td></tr>`).join('');total()}
+const total=()=>{const t=S.items.reduce((a,i)=>a+(Number(i.qty)||0)*(Number(i.price)||0),0);$('tot').textContent=money(t);return t};
+$('rows').oninput=e=>{const i=e.target.dataset.i;if(i!=null){S.items[i][e.target.dataset.k]=e.target.value;total()}};
+$('rows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.items.splice(+d.dataset.del,1);if(!S.items.length)S.items.push({name:'',qty:1,price:''});draw()}};
+$('add').onclick=()=>{S.items.push({name:'',qty:1,price:''});draw()};
+$('raise').onclick=async()=>{
+ const items=S.items.filter(i=>i.name.trim()).map(i=>({name:i.name.trim(),qty:Number(i.qty)||0,price:Number(i.price)||0}));
+ if(!S.kase)return toast('Attach the BHIS code first','err');
+ if(!items.length||items.some(i=>i.qty<=0))return toast('Add at least one medicine with a quantity','err');
+ const amount=items.reduce((a,i)=>a+i.qty*i.price,0);if(amount<=0)return toast('Enter the price of the medicines','err');
+ $('raise').disabled=true;
+ try{const k=S.kase;
+  const id=await createWithCode('bills','PB',{dept:'pharmacy',amount,status:'pending',hospitalId:H,createdBy:me.uid,createdByName:me.name},
+   async bid=>{await setDoc(doc(db,'pharmacyRecords',bid),{billCode:bid,caseCode:k.id,bhisNo:k.bhisNo,patient:k.patient,rxCode:S.rx,items,total:amount,status:'awaiting-payment',hospitalId:H,createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()})});
+  audit(me,'pharmacy-bill',id);confetti();
+  $('tk').innerHTML=ticket(id,'PAYMENT CODE',['Amount to pay: <b>'+money(amount)+'</b>','Take this code to the Accounts unit'])+'<button class="btn l" onclick="location.reload()">➕ Next patient</button>';
+ }catch(err){toast('Could not raise the code: '+(err.code||err.message),'err');$('raise').disabled=false}};
+
+/* queue (live) */
+let REC=[],BILL={},prev={};
+watch('pharmacyRecords',H,l=>{REC=l;drawQ()});
+watch('bills',H,l=>{BILL={};l.forEach(b=>{BILL[b.id]=b;if(prev[b.id]&&prev[b.id]!=='paid'&&b.status==='paid'){confetti();toast('💳 '+b.id+' has been PAID — ready to dispense','ok')}prev[b.id]=b.status});drawQ()},[]);
+function drawQ(){
+ const st=r=>r.status==='dispensed'?'dispensed':(BILL[r.billCode]||{}).status==='paid'?'paid':'pending';
+ const w=REC.filter(r=>st(r)==='pending').length,p=REC.filter(r=>st(r)==='paid').length,d=REC.filter(r=>r.status==='dispensed'&&isToday(r.dispensedAt)).length;
+ $('kp').innerHTML=`<div><b>${w}</b><span>Waiting for payment</span></div><div><b>${p}</b><span>Paid · to dispense</span></div><div><b>${d}</b><span>Dispensed today</span></div><div><b>${money(REC.filter(r=>isToday(r.createdAt)).reduce((a,r)=>a+(r.total||0),0))}</b><span>Billed today</span></div>`;
+ const order={paid:0,pending:1,dispensed:2};
+ const l=[...REC].sort((a,b)=>order[st(a)]-order[st(b)]||ms(b.createdAt)-ms(a.createdAt)).slice(0,60);
+ $('list').innerHTML=l.length?l.map(r=>{const s=st(r);return `<div class="item" style="align-items:flex-start"><div><b>${esc(r.patient)} <span class="m">· ${esc(r.billCode)}</span></b><span class="m">${(r.items||[]).map(i=>esc(i.name)+' ×'+i.qty).join(', ')}<br>${money(r.total)} · ${when(r.createdAt)}${r.rxCode?' · Rx '+esc(r.rxCode):''}</span></div>
+  <div style="text-align:right">${s==='dispensed'?statusPill('dispensed'):s==='paid'?`<span class="pill g">✓ Paid</span><br><button class="btn s" data-d="${esc(r.id)}" style="margin-top:6px">💊 Dispense</button>`:'<span class="pill p">⏳ Pending</span>'}</div></div>`}).join(''):'<div class="empty"><big>💊</big>Nothing in the queue</div>';
+}
+$('list').onclick=async e=>{const b=e.target.closest('[data-d]');if(!b)return;b.disabled=true;
+ try{await updateDoc(doc(db,'pharmacyRecords',b.dataset.d),{status:'dispensed',dispensedBy:me.uid,dispensedByName:me.name,dispensedAt:serverTimestamp()});audit(me,'dispense',b.dataset.d);toast('Marked as dispensed','ok')}
+ catch(err){console.warn('dispense failed',err&&err.code,err&&err.message);toast('Cannot dispense yet: '+(err.code==='permission-denied'?'Accounts has not marked it Paid':(err.message||err.code||'try again')),'err');b.disabled=false}};
+</script></body></html>
