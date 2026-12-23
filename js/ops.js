@@ -95,5 +95,5 @@ export async function loadCase(code) {
 export async function listBy(col, field, val, H) {
   try { const s = await getDocs(query(collection(db, col), where(field, '==', val), where('hospitalId', '==', H), limit(100))); return s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt)); } catch (e) { console.warn(col, e.code); return []; }
 }
-export const caseBox = (c) => c ? `<div class="note" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ <b>${esc(c.patient)}</b> · ${esc(c.age || '')} ${esc(c.sex || '')}<br>BHIS No: <b>${esc(c.bhisNo)}</b> · ${esc(c.visitType || '')} · case <b>${esc(c.code || c.id)}</b></div>` : '';
+export const caseBox = (c) => c ? `<div class="note" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ <b>${esc(c.patient)}</b> · ${esc(c.age || '')} ${esc(c.sex || '')}<br>${esc(c.payer||'BHIS')} <b>${esc(c.bhisNo)}</b> · ${esc(c.visitType || '')} · case <b>${esc(c.code || c.id)}</b></div>` : '';
 export const isToday = (t) => { const d = new Date(ms(t)); const n = new Date(); return d.toDateString() === n.toDateString(); };

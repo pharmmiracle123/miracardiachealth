@@ -55,13 +55,6 @@ onAuthStateChanged(auth, async user => {
     once(`mh-p-${id}`, 'pending', () => notify('💰 Payment to approve', `${p.userName || p.userEmail || 'A student'} · ${p.courseTitle || ''} · ₦${p.amount || 0}`, 'admin.html')));
 });
 
-// Turn on alerts (phones require a tap)
-if (window.Notification?.permission === 'default') {
-  const b = el('button', pill + 'bottom:86px;background:#0d9488', '🔔 Turn on alerts');
-  b.onclick = async () => { await Notification.requestPermission(); b.remove(); };
-  document.body.append(b);
-}
-
 // Friendly home screens
 if (['', 'home.html', 'Dashboard.html', 'student-hub.html'].includes(page)) {
   const study = page === 'student-hub.html';
