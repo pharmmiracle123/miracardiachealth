@@ -6,7 +6,7 @@
  * firebase functions:config:set paystack.secret="sk_live_xxxx"
  */
 
-const functions = require("firebase-functions");
+const functions = require("firebase-functions/v1");
 const admin = require("firebase-admin");
 const cors = require("cors")({ origin: true });
 
@@ -272,3 +272,5 @@ exports.createStaffUser = functions.https.onCall(async (data, context) => {
 
   return { success: true, uid, email };
 });
+
+Object.assign(exports, require("./whatsapp"));
