@@ -4,7 +4,7 @@
 <div class="w main">
 <div class="tabs" id="tabs"><button data-t="new" class="on">➕ Book surgery</button><button data-t="work">🔪 Theatre list</button></div>
 <section data-p="new">
-<div class="card"><h3>① Patient (BHIS code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
+<div class="card"><h3>① Patient (visit code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
 <form class="card" id="f" hidden><h3>② Procedure</h3>
 <label>Procedure *</label><input name="proc" required maxlength="120" placeholder="e.g. Appendicectomy">
 <div class="g2"><div><label>Urgency</label><select name="urg"><option>Elective</option><option>Emergency</option></select></div><div><label>Anaesthesia</label><select name="an"><option>General</option><option>Spinal</option><option>Local</option><option>Sedation</option></select></div></div>
@@ -18,7 +18,7 @@
 <script type="module">
 import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,updateDoc,serverTimestamp} from './js/ops.js';
 const me=await boot({roles:['surgeon','anaesthetist'],title:'the Surgery unit'});const H=hid(me);tabs($('tabs'));let K=null;
-$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No BHIS code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('f').hidden=false}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
+$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No visit code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('f').hidden=false}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
 $('f').onsubmit=async e=>{e.preventDefault();if(!K)return;const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim(),cost=Number(g('cost'))||0;
  $('go').disabled=true;
  const rec=(billCode)=>({billCode,caseCode:K.id,bhisNo:K.bhisNo,patient:K.patient,procedure:g('proc'),urgency:g('urg'),anaesthesia:g('an'),surgeon:g('sur'),anaesthetist:g('ana'),theatre:g('th'),whenText:g('dt')?new Date(g('dt')).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'',preOp:g('pre'),cost,status:'scheduled',hospitalId:H,createdBy:me.uid,createdByName:me.name});
@@ -38,4 +38,4 @@ function draw(){
 $('list').onclick=async e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-x]');if(!d&&!x)return;const id=(d||x).dataset.done||x.dataset.x;
  try{if(d){const o=document.querySelector(`[data-o="${id}"]`).value.trim();if(!o)return toast('Write the operation notes first','err');await updateDoc(doc(db,'surgeryRecords',id),{status:'done',outcome:o,complications:document.querySelector(`[data-c="${id}"]`).value.trim(),doneBy:me.uid,doneByName:me.name,doneAt:serverTimestamp()});confetti();toast('Surgery recorded','ok')}
  else{await updateDoc(doc(db,'surgeryRecords',id),{status:'cancelled',cancelledAt:serverTimestamp()});toast('Cancelled','ok')}audit(me,'surgery-update',id)}catch(err){toast('Could not save: '+(err.code||err.message),'err')}};
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

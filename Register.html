@@ -140,5 +140,5 @@
     getRedirectResult(auth).then(r => { if (r && r.user) finish(r.user); }).catch(e => showMsg(e.message || 'Redirect failed'));
     onAuthStateChanged(auth, u => { if (u && !going) finish(u); });
   </script>
-</body>
+<script src="js/alerts.js"></script></body>
 </html>

@@ -1,5 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiracardiacHealth</title><meta name="theme-color" content="#0d9488"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0D1117}img{width:84px;border-radius:20px;animation:p 1.2s ease-in-out infinite}@keyframes p{50%{transform:scale(1.08);opacity:.8}}</style>
-<script>location.replace('home.html');</script></head><body><img src="icons/icon-v2-192.png" alt="MiracardiacHealth">
-<noscript><a href="home.html">Open MiracardiacHealth</a></noscript></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MiracardiacHealth</title><meta name="theme-color" content="#0d9488"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;background:#0D1117;color:#fff;font:16px system-ui;text-align:center}img{width:96px;border-radius:22px}h1{margin:0;font-size:24px}p{margin:0;color:#94a3b8}button,a{width:100%;max-width:320px;box-sizing:border-box;padding:15px;border-radius:14px;font:700 16px system-ui;text-decoration:none}button{display:flex;justify-content:center;border:0;background:#0d9488;color:#fff}a{border:1px solid #334155;color:#fff}</style>
+<script>if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)location.replace('home.html');</script></head><body>
+<img src="icons/icon-v2-192.png" alt=""><h1>MiracardiacHealth</h1><p>Consult doctors and order medicines from your phone.</p>
+<button type="button" id="pwaInstall">📲 Install app</button><a href="home.html">Continue in browser</a>
+<script src="js/pwa-install.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

@@ -39,7 +39,7 @@ details{background:var(--c);border:1px solid var(--b);border-radius:16px;padding
 </style></head><body>
 <header><div class="w"><a href="Dashboard.html" aria-label="Back">←</a><h1>🧮 Pharmacist Desk<small id="who">MiracardiacHealth Hospital Pharmacy</small></h1></div></header>
 <div class="w">
-<div class="tabs"><div class="row" id="tabs"><button data-t="rx" class="on">🧾 Prescription</button><button data-t="calc">🧮 Compounding</button><button data-t="ws">📋 Worksheet</button><button data-t="rec">🕘 Recent</button></div></div>
+<div class="tabs"><div class="row" id="tabs"><button data-t="rx" class="on">🧾 Prescription</button><button data-t="calc">🧮 Compounding</button><button data-t="ws">📋 Worksheet</button><button data-t="rec">🕘 Recent</button><button data-t="pay">💳 Cost</button></div></div>
 
 <section id="t-rx">
  <form class="card" id="find"><h3>Open a prescription</h3><p class="m">Enter the 6-character code the patient received from the doctor.</p>
@@ -94,6 +94,7 @@ details{background:var(--c);border:1px solid var(--b);border-radius:16px;padding
  <div id="w_out"></div>
 </section>
 
+<section id="t-pay" hidden></section>
 <section id="t-rec" hidden><div class="card"><h3>Recently opened codes</h3><p class="m">Codes only, no patient details. Cleared automatically when the session locks out.</p><div id="recl"></div><button class="btn l" id="recc">Clear list</button></div></section>
 <p class="disc">Calculators support, not replace, professional judgement. Verify every result and follow the master formulation record. Prescriptions are visible only to staff of the issuing hospital; every lookup is logged.</p>
 </div>
@@ -108,8 +109,9 @@ const isPh=me.role!=='doctor',isAd=me.role==='admin',myName=me.name||me.fullName
 startPrivacy({purge:['mh_ws','mh_rx_recent']});
 $('who').textContent=myName+' · '+me.role+' · '+hospitalName(me);$('w_by').value=myName;
 /* ---------- tabs ---------- */
-function tab(t){Q('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['rx','calc','ws','rec'].forEach(k=>$('t-'+k).hidden=k!==t);if(t==='rec')recent();if(t==='ws')wsDraw();scrollTo(0,0)}
+function tab(t){Q('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['rx','calc','ws','rec','pay'].forEach(k=>$('t-'+k).hidden=k!==t);if(t==='rec')recent();if(t==='ws')wsDraw();scrollTo(0,0)}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+if(isPh)import('./js/desk-billing.js').then(m=>m.start($('t-pay'),me,()=>cur?.code||''));else Q('[data-t=pay]')[0].remove();
 /* ---------- helpers ---------- */
 const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN};
 const f=x=>{if(!isFinite(x))return'—';const a=Math.abs(x);return(a>=100?x.toFixed(1):a>=1?x.toFixed(2):x.toPrecision(3)).replace(/\.?0+$/,'')};
@@ -203,4 +205,4 @@ $('w_prev').onclick=()=>{const w=wsSave();const rows=w.rows.filter(r=>r.n||r.a);
  <div class="lab"><b>LABEL</b><br><b>${esc(w.patient||'')}</b> · ${esc(w.prod||'')}<br>${esc(w.dir||'')}<br>${esc(w.stor||'')}${w.bud?'<br><b>Use before: '+fmtD(w.bud)+'</b>':''}<br><small>MiracardiacHealth Pharmacy · Rx ${esc(w.code||'')}</small></div></div>
  <div class="card"><button class="btn" onclick="print()">🖨 Print / Save PDF</button></div>`;$('wsx').scrollIntoView({behavior:'smooth'})};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

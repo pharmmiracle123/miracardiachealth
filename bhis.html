@@ -5,15 +5,16 @@
 <div class="tabs" id="tabs"><button data-t="raise" class="on">➕ Raise code</button><button data-t="cases">📋 Cases</button><button data-t="folder">🗂️ Patient folder</button></div>
 
 <section data-p="raise">
-<form class="card" id="f" autocomplete="off"><h3>🏷️ Raise a BHIS code</h3>
+<form class="card" id="f" autocomplete="off"><h3>🏷️ Raise a visit code</h3>
 <p class="m">Fill in the patient yourself. The code you raise is what Pharmacy, Laboratory, Surgery and Records attach their work to.</p>
-<label>BHIS number (enrollee code) *</label><input name="bhisNo" required maxlength="30" placeholder="e.g. ABIA/BHIS/0012345" style="text-transform:uppercase">
+<div class="g2"><div><label>Patient type *</label><select name="payer" id="payer"><option>BHIS</option><option>NHIS</option><option>NNPC</option><option value="Insurance">Other insurance / HMO</option><option>Self-paying</option></select></div><div id="insW" hidden><label>Insurance / HMO name *</label><input name="insurer" maxlength="50"></div></div>
+<div id="noW"><label id="noL">BHIS enrollee code *</label><input name="bhisNo" id="no" required maxlength="30" placeholder="e.g. ABIA/BHIS/0012345" style="text-transform:uppercase"></div>
 <div class="g2"><div><label>Patient full name *</label><input name="patient" required maxlength="80"></div><div><label>Phone</label><input name="phone" type="tel" inputmode="tel" maxlength="20"></div></div>
 <div class="g3"><div><label>Age</label><input name="age" maxlength="12" inputmode="numeric"></div><div><label>Sex</label><select name="sex"><option>Female</option><option>Male</option></select></div><div><label>Plan</label><select name="plan"><option>Formal sector</option><option>Informal sector</option><option>Vulnerable group</option><option>Other</option></select></div></div>
 <label>Visit type</label><select name="visit"><option>Outpatient</option><option>Emergency</option><option>Antenatal / Maternity</option><option>Inpatient</option><option>Surgical</option><option>Child health</option></select>
 <label>Presenting complaint</label><textarea name="complaint" maxlength="400" placeholder="Why the patient came"></textarea>
 <label>Notes (optional)</label><input name="note" maxlength="200">
-<button class="btn" id="go">🏷️ Raise BHIS code</button><div id="tk"></div></form>
+<button class="btn" id="go">🏷️ Raise visit code</button><div id="tk"></div></form>
 </section>
 
 <section data-p="cases" hidden>
@@ -32,15 +33,18 @@ import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audi
 const me=await boot({roles:['bhis','doctor','him'],title:'the BHIS Desk'});
 const H=hid(me), canAct=me.role==='bhis'||me.isAdmin;
 tabs($('tabs'));
+const payUI=()=>{const s=$('payer');if(!s)return;const v=s.value,self=v==='Self-paying';$('noW').hidden=self;$('no').required=!self;$('insW').hidden=v!=='Insurance';$('noL').textContent=(v==='Insurance'?'Insurance':v)+' enrollee code *';$('no').placeholder=v==='BHIS'?'e.g. ABIA/BHIS/0012345':'Code on the patient\'s card'};
+$('payer')&&($('payer').onchange=payUI,$('f').addEventListener('reset',()=>setTimeout(payUI)));
 const T=n=>document.querySelector('[data-t='+n+']');
 if(!canAct){T('raise').remove();document.querySelector('[data-p=raise]').remove();T('cases').classList.add('on');document.querySelector('[data-p=cases]').hidden=false;}
 
 /* ---------- Raise ---------- */
 $('f')&&($('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim();
- const bhisNo=normCode(g('bhisNo'));if(!bhisNo||!g('patient'))return toast('Enter the BHIS number and the patient name','err');
+ const self=g('payer')==='Self-paying',payer=g('payer')==='Insurance'?g('insurer'):g('payer'),bhisNo=self?'':normCode(g('bhisNo'));
+ if(!g('patient')||!payer||(!self&&!bhisNo))return toast('Enter the patient name, insurer and enrollee code','err');
  $('go').disabled=true;
- try{const id=await createWithCode('bhisCases','BH',{bhisNo,patient:g('patient'),phone:g('phone'),age:g('age'),sex:g('sex'),plan:g('plan'),visitType:g('visit'),complaint:g('complaint'),note:g('note'),status:'open',verified:false,flagged:false,hospitalId:H,hospitalName:hname(me),createdBy:me.uid,createdByName:me.name});
-  $('tk').innerHTML=ticket(id,'BHIS CODE RAISED',[esc(g('patient'))+' · BHIS '+esc(bhisNo),'Give this code to the patient and to the units']);confetti();e.target.reset();audit(me,'case-raise',id);
+ try{const id=await createWithCode('bhisCases','BH',{payer,bhisNo,patient:g('patient'),phone:g('phone'),age:g('age'),sex:g('sex'),plan:g('plan'),visitType:g('visit'),complaint:g('complaint'),note:g('note'),status:'open',verified:false,flagged:false,hospitalId:H,hospitalName:hname(me),createdBy:me.uid,createdByName:me.name});
+  $('tk').innerHTML=ticket(id,'VISIT CODE RAISED',[esc(g('patient'))+' · '+esc(payer)+(bhisNo?' '+esc(bhisNo):''),'Give this code to the patient and to the units']);confetti();e.target.reset();audit(me,'case-raise',id);
  }catch(err){toast('Could not raise the code: '+(err.code||err.message),'err')}
  $('go').disabled=false;});
 
@@ -52,7 +56,7 @@ function renderCases(){
  const q=$('q').value.trim().toLowerCase(),l=CASES.filter(c=>!q||((c.code||'')+' '+(c.patient||'')+' '+(c.bhisNo||'')).toLowerCase().includes(q));
  const t=CASES.filter(c=>isToday(c.createdAt)).length;
  $('kp').innerHTML=`<div><b>${t}</b><span>Raised today</span></div><div><b>${CASES.filter(c=>c.status==='open').length}</b><span>Open cases</span></div><div><b>${CASES.filter(c=>c.verified).length}</b><span>Care confirmed</span></div><div><b>${CASES.filter(c=>c.flagged).length}</b><span>Flagged 🚩</span></div>`;
- $('list').innerHTML=l.length?l.slice(0,80).map(c=>`<div class="item"><div class="cl" data-open="${esc(c.id)}"><b>${esc(c.patient)}</b><span class="m">${esc(c.code||c.id)} · BHIS ${esc(c.bhisNo)} · ${esc(c.visitType||'')} · ${when(c.createdAt)}</span></div><div>${c.flagged?'<span class="pill r">🚩 Flagged</span>':c.verified?'<span class="pill g">✓ Care confirmed</span>':statusPill(c.status)}</div></div>`).join(''):'<div class="empty"><big>📭</big>No cases yet</div>';
+ $('list').innerHTML=l.length?l.slice(0,80).map(c=>`<div class="item"><div class="cl" data-open="${esc(c.id)}"><b>${esc(c.patient)}</b><span class="m">${esc(c.code||c.id)} · ${esc(c.payer||'BHIS')} ${esc(c.bhisNo)} · ${esc(c.visitType||'')} · ${when(c.createdAt)}</span></div><div>${c.flagged?'<span class="pill r">🚩 Flagged</span>':c.verified?'<span class="pill g">✓ Care confirmed</span>':statusPill(c.status)}</div></div>`).join(''):'<div class="empty"><big>📭</big>No cases yet</div>';
 }
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){T('folder').click();show(o.dataset.open)}});
 
@@ -64,7 +68,7 @@ $('ff').onsubmit=async e=>{e.preventDefault();const raw=$('fq').value.trim();if(
   if(!hits.length)hits=CASES.filter(c=>(c.patient||'').toLowerCase().includes(raw.toLowerCase()));
   if(!hits.length)return nf();
   if(hits.length===1)return show(hits[0].id);
-  $('out').innerHTML='<div class="card"><h3>Several matches</h3>'+hits.slice(0,20).map(c=>`<div class="item"><div class="cl" data-open="${esc(c.id)}"><b>${esc(c.patient)}</b><span class="m">${esc(c.code)} · BHIS ${esc(c.bhisNo)} · ${when(c.createdAt)}</span></div></div>`).join('')+'</div>';
+  $('out').innerHTML='<div class="card"><h3>Several matches</h3>'+hits.slice(0,20).map(c=>`<div class="item"><div class="cl" data-open="${esc(c.id)}"><b>${esc(c.patient)}</b><span class="m">${esc(c.code)} · ${esc(c.payer||'BHIS')} ${esc(c.bhisNo)} · ${when(c.createdAt)}</span></div></div>`).join('')+'</div>';
  }catch(err){toast('Look-up failed: '+(err.code||err.message),'err')}};
 const nf=()=>{$('out').innerHTML='<div class="card empty"><big>🔎</big>No folder found for that code in your hospital.</div>'};
 
@@ -82,7 +86,7 @@ async function show(id){
  const jr='<div class="jr">'+steps.map((s,i)=>`<div class="st ${s[2]?'d':i===cur?'n':''}"><i>${s[2]?'✓':s[0]}</i>${s[1]}</div>`).join('')+'</div>';
  const bill=b=>statusPill(b.status);
  const sec=(t,ic,rows,empty)=>`<div class="card"><h3>${ic} ${t}</h3>${rows.length?rows.join(''):`<p class="m">${empty}</p>`}</div>`;
- const html=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h3 style="font-size:18px">${esc(c.patient)}</h3><div class="m">${esc(c.age||'')} ${esc(c.sex||'')} · ${esc(c.phone||'')}<br>BHIS No <b>${esc(c.bhisNo)}</b> · ${esc(c.plan||'')}</div></div><div style="text-align:right">${statusPill(c.status)}<div class="m" style="margin-top:4px">${esc(c.code)}</div></div></div>
+ const html=`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h3 style="font-size:18px">${esc(c.patient)}</h3><div class="m">${esc(c.age||'')} ${esc(c.sex||'')} · ${esc(c.phone||'')}<br>${esc(c.payer||'BHIS')} <b>${esc(c.bhisNo)}</b> · ${esc(c.plan||'')}</div></div><div style="text-align:right">${statusPill(c.status)}<div class="m" style="margin-top:4px">${esc(c.code)}</div></div></div>
   <div class="m" style="margin-top:8px">${esc(c.visitType||'')} · ${when(c.createdAt)} · raised by ${esc(c.createdByName||'BHIS')}${c.complaint?'<br>Complaint: '+esc(c.complaint):''}</div>${jr}
   ${c.verified?`<div class="note" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ Care confirmed by <b>${esc(c.verifiedByName||'')}</b> · ${when(c.verifiedAt)}${c.verifyNote?'<br>'+esc(c.verifyNote):''}</div>`:''}
   ${c.flagged?`<div class="note" style="background:#fff1f2;border-color:#fecdd3;color:#9f1239">🚩 Concern flagged by <b>${esc(c.flaggedByName||'')}</b>${c.flagNote?': '+esc(c.flagNote):''}</div>`:''}</div>`
@@ -105,4 +109,4 @@ async function show(id){
    await setDoc(doc(db,'rxLinks',code),{rxCode:code,caseCode:c.id,bhisNo:c.bhisNo,patient:c.patient,hospitalId:H,via:'bhis',createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});
    audit(me,'rx-attach',code);toast('Prescription '+code+' attached','ok');show(c.id)}catch(e){toast('Could not attach: '+(e.code||e.message),'err')}};
 }
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

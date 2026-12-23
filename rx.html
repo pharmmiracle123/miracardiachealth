@@ -133,4 +133,4 @@ function showUnlock(){
   $('unlock').onclick=async()=>{if(!(await confirmIdentity())) return alert('Could not confirm your identity.');audit(me,'history-open','-');mine()};
 }
 backfill().then(showUnlock);
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

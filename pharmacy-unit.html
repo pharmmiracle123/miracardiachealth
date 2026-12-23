@@ -7,7 +7,7 @@
 <form class="card" id="rxf" autocomplete="off"><h3>① Prescription code</h3><p class="m">Type the code the patient got from the doctor — or skip it for a walk-in.</p>
 <input id="rx" class="code" maxlength="6" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Find prescription</button><button type="button" class="btn l" id="skip">Skip (no code)</button><a class="btn l" style="text-decoration:none" href="pharmacist-desk.html">🧮 Pharmacist Desk</a></div><div id="rxout"></div></form>
-<div class="card" id="c2" hidden><h3>② Attach to the patient's BHIS code</h3><p class="m">Ask the patient for the code raised at the BHIS office (BH-…).</p>
+<div class="card" id="c2" hidden><h3>② Attach to the patient's visit code</h3><p class="m">Ask the patient for the code raised at the registration desk (BH-…).</p>
 <input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
 <div class="card" id="c3" hidden><h3>③ Medicines and cost</h3><p class="m">Write each medicine, quantity and price. Accounts will only see the total.</p>
 <table class="tbl"><thead><tr><th>Medicine</th><th style="width:62px">Qty</th><th style="width:96px">Price ₦</th><th style="width:26px"></th></tr></thead><tbody id="rows"></tbody></table>
@@ -37,9 +37,9 @@ $('rxf').onsubmit=async e=>{e.preventDefault();const code=normCode($('rx').value
  }catch(err){toast('Prescription not found, expired, or not from your hospital','err')}};
 $('skip').onclick=()=>{S.rx='';$('rxout').innerHTML='<div class="note">Walk-in sale: no prescription code.</div>';$('c2').hidden=false};
 
-/* ② BHIS code */
-$('bhgo').onclick=async()=>{const code=normCode($('bh').value);if(!code)return toast('Enter the BHIS code','err');
- try{const c=await loadCase(code);if(!c)return toast('No BHIS code like that in your hospital','err');
+/* ② visit code */
+$('bhgo').onclick=async()=>{const code=normCode($('bh').value);if(!code)return toast('Enter the visit code','err');
+ try{const c=await loadCase(code);if(!c)return toast('No visit code like that in your hospital','err');
   S.kase=c;$('bhout').innerHTML=caseBox(c);
   if(S.rx&&!S.linked){await setDoc(doc(db,'rxLinks',S.rx),{rxCode:S.rx,caseCode:c.id,bhisNo:c.bhisNo,patient:c.patient,hospitalId:H,via:'pharmacy',createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});S.linked=true;audit(me,'rx-attach',S.rx);toast('Prescription '+S.rx+' attached to '+c.patient,'ok')}
   $('c3').hidden=false;draw();
@@ -54,7 +54,7 @@ $('rows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.items.splic
 $('add').onclick=()=>{S.items.push({name:'',qty:1,price:''});draw()};
 $('raise').onclick=async()=>{
  const items=S.items.filter(i=>i.name.trim()).map(i=>({name:i.name.trim(),qty:Number(i.qty)||0,price:Number(i.price)||0}));
- if(!S.kase)return toast('Attach the BHIS code first','err');
+ if(!S.kase)return toast('Attach the visit code first','err');
  if(!items.length||items.some(i=>i.qty<=0))return toast('Add at least one medicine with a quantity','err');
  const amount=items.reduce((a,i)=>a+i.qty*i.price,0);if(amount<=0)return toast('Enter the price of the medicines','err');
  $('raise').disabled=true;
@@ -79,6 +79,6 @@ function drawQ(){
   <div style="text-align:right">${s==='dispensed'?statusPill('dispensed'):s==='paid'?`<span class="pill g">✓ Paid</span><br><button class="btn s" data-d="${esc(r.id)}" style="margin-top:6px">💊 Dispense</button>`:'<span class="pill p">⏳ Pending</span>'}</div></div>`}).join(''):'<div class="empty"><big>💊</big>Nothing in the queue</div>';
 }
 $('list').onclick=async e=>{const b=e.target.closest('[data-d]');if(!b)return;b.disabled=true;
- try{await updateDoc(doc(db,'pharmacyRecords',b.dataset.d),{status:'dispensed',dispensedBy:me.uid,dispensedByName:me.name,dispensedAt:serverTimestamp()});audit(me,'dispense',b.dataset.d);toast('Marked as dispensed','ok')}
+ try{await updateDoc(doc(db,'pharmacyRecords',b.dataset.d),{status:'dispensed',dispensedBy:me.uid,dispensedByName:me.name,dispensedAt:serverTimestamp()});audit(me,'dispense',b.dataset.d);import('./js/stock.js').then(m=>m.deductStock(b.dataset.d));toast('Marked as dispensed','ok')}
  catch(err){console.warn('dispense failed',err&&err.code,err&&err.message);toast('Cannot dispense yet: '+(err.code==='permission-denied'?'Accounts has not marked it Paid':(err.message||err.code||'try again')),'err');b.disabled=false}};
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

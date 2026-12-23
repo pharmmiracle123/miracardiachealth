@@ -49,7 +49,7 @@ nav a{flex:1;text-align:center;font-size:10.5px;font-weight:600;color:var(--m)}n
 </style></head><body><div class="w">
 <a class="brand" href="home.html" aria-label="MiraCardiac"><img src="logo-full-dark.png" alt="MiraCardiac"></a>
 <header style="padding-top:10px"><div class="g"><h1 id="hi">Hello 👋</h1><p id="dt"></p></div><button class="ib" id="share" aria-label="Share app">🔗</button><a class="ib" href="Update profile.html" aria-label="My profile">👤</a></header>
-<button type="button" class="inst" id="pwaInstall">📲 Install app on this device</button>
+<a href="my-records.html" style="display:block;padding:12px;margin-bottom:8px;border-radius:14px;border:1px solid currentColor;text-align:center;font-weight:700">📱 My results and bills</a><button type="button" class="inst" id="pwaInstall">📲 Install app</button>
 <a class="search" href="doctors.html">🔍 <span>Search doctors, specialties…</span></a>
 <div class="rxpad" id="rxpad"><h4>🧾 Prescription Pad</h4><p id="rxsub">Secure prescriptions, visible only to your hospital.</p><div class="r"><a id="rxw" href="rx.html" style="display:none">✍️ Write prescription</a><a id="rxo" class="o" href="pharmacist-desk.html" style="display:none">🔑 Open a code</a><a id="rxc" href="pharmacist-desk.html" style="display:none">🧮 Compounding</a></div></div>
 <a class="cf" id="cf" href="care-hub.html" style="display:none"><span>🩺</span><div><b>Care Flow</b><small>BHIS · Pharmacy · Lab · Surgery · Accounts · Records</small></div><i>Open →</i></a>
@@ -122,4 +122,4 @@ const doc_=role==='doctor'||adm,ph_=role==='pharmacist'||adm;
 if(doc_||ph_){$('rxpad').style.display='block';$('rxw').style.display=doc_?'inline-block':'none';$('rxo').style.display=ph_||role==='doctor'?'inline-block':'none';$('rxc').style.display='inline-block';
  const hn=(await getDoc(doc(db,'users',u.uid)).then(s=>s.exists()?s.data():{}).catch(()=>({}))).hospitalName;$('rxsub').textContent=adm?'Admin: you can open every hospital’s prescriptions.':'Only staff of '+(hn||'your hospital')+' can open your prescriptions.'}});
 </script><script src="js/pwa-install.js"></script>
-</body></html>
+<script src="js/alerts.js"></script></body></html>

@@ -44,4 +44,4 @@ $('ia').onclick=async()=>{const list=[...new Set(($('ie').value.match(/[^\s,;<>"
  $('ia').disabled=false;$('im').textContent=ok+' added'+(bad?', '+bad+' failed (publish the latest Firestore rules).':'. Tell them to sign in with Google using that email.');$('ie').value='';loadInv()};
 $('inv').onclick=async e=>{const id=e.target.dataset.r;if(!id||!confirm('Remove '+id+' from the list? An account that already became a pharmacist keeps access until you suspend it in Admin.'))return;try{await deleteDoc(doc(db,'staffInvites',id));loadInv()}catch(x){alert('Failed: '+(x.code||x.message))}};
 $('msg').textContent='Signed in as '+(me.email||'admin')+'.';loadInv().catch(e=>{$('inv').textContent='Could not load the list: '+(e.code||e.message)});loadUsers().catch(e=>$('staff').textContent='Could not load staff: '+(e.code||e.message));loadLog();
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

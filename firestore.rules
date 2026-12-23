@@ -573,6 +573,68 @@ match /opsAudit/{id} {
   allow update, delete: if false;
 }
 
+// ========== HOSPITAL PLUS ==========
+function plusStaff() { return careStaff() || isRole("nurse") || isRole("accountant"); }
+match /claims/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /queue/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /bloodUnits/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /vitalRecords/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /reminders/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /careSchedule/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /ambulance/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /equipment/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update: if plusStaff() && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /stock/{id} {
+  allow read: if plusStaff() && opsHosp();
+  allow create: if (isPharmacist() || isAdmin()) && opsNewHosp() && stamped();
+  allow update: if (isPharmacist() || isAdmin()) && opsHosp() && request.resource.data.hospitalId == resource.data.hospitalId;
+  allow delete: if isAdmin();
+}
+match /portal/{id} {
+  allow read: if (plusStaff() && opsHosp()) || (request.auth != null && request.auth.token.email_verified == true && resource.data.email == request.auth.token.email.lower());
+  allow create: if plusStaff() && opsNewHosp() && stamped();
+  allow update, delete: if isAdmin();
+}
+
 match /{document=**} {
 allow read, write: if false;
 }

@@ -40,4 +40,4 @@ onAuthStateChanged(auth,async u=>{
    for(const[k,v]of Object.entries(pend)){const ref=doc(db,'settings','photo-'+k);v==='reset'?await deleteDoc(ref):await setDoc(ref,{photo:v,updatedAt:Date.now(),by:u.email})}
    pend={};photos=await loadDoctorPhotos(db,DOCTORS);for(const d of DOCTORS)photos[pkey(d)].emailUrl=await emailPicture(d.email);draw();alert('Saved ✅ Everyone will see the new profiles.');
   }catch(e){alert('Failed: '+(e.code||e.message))}finally{$('sv').disabled=false}}});
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

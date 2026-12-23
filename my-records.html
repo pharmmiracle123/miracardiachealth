@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>My records | MiracardiacHealth</title>
+<meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
+<div class="top"><div class="w"><div class="bar"><a class="back" href="home.html" aria-label="Back">←</a><div><h1 id="title">📱 My results and bills</h1><small id="hosp"></small></div></div></div></div><div class="w main" id="root"><div class="card">Loading…</div></div><script type="module">import {auth,db,onAuthStateChanged,collection,query,where,getDocs} from './js/config.js';
+import {sendEmailVerification} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {esc,when,ms} from './js/ops.js';
+const root=document.getElementById('root'),say=h=>root.innerHTML='<div class="card">'+h+'</div>';
+onAuthStateChanged(auth,async u=>{
+ if(!u)return say('<a class="btn" href="Login.html?next=my-records.html">Sign in to see your records</a>');
+ if(!u.emailVerified){say('<p>Verify your email to protect your records, then sign in again.</p><button class="btn" id="v">Send verification email</button>');document.getElementById('v').onclick=()=>sendEmailVerification(u).then(()=>say('Check your email, then sign out and sign in again.'),()=>say('Could not send. Try again later.'));return}
+ try{const s=await getDocs(query(collection(db,'portal'),where('email','==',u.email.toLowerCase())));
+  const l=s.docs.map(d=>d.data()).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
+  root.innerHTML=l.map(r=>'<div class="card"><h3>'+esc(r.kind)+'</h3><p style="white-space:pre-wrap">'+esc(r.text)+'</p><p class="m">'+when(r.createdAt)+'</p></div>').join('')||'<div class="card">No records yet.</div>'}
+ catch(e){say('Could not load your records.')}
+});</script><script src="js/alerts.js"></script></body></html>

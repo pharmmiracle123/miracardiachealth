@@ -39,4 +39,4 @@ function drawSum(){
  $('bars').innerHTML=days.map((d,i)=>`<div style="height:${Math.max(4,vals[i]/mx*100)}%"><span>${vals[i]?Math.round(vals[i]/1000)+'k':''}</span><em>${d.toLocaleDateString('en-GB',{weekday:'short'})}</em></div>`).join('');
  $('dept').innerHTML=Object.keys(DN).map(k=>{const a=ALL.filter(b=>b.dept===k);return `<div class="item"><div><b>${DN[k]}</b><span class="m">${a.length} codes · ${a.filter(b=>b.status==='paid').length} paid</span></div><b>${money(sum(a.filter(b=>b.status==='paid')))}</b></div>`}).join('');
 }
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

@@ -4,9 +4,9 @@
 <div class="w main">
 <div class="tabs" id="tabs"><button data-t="reg" class="on">🗄️ Register folder</button><button data-t="ret">📤 Retrieve & track</button><button data-t="stat">📊 Statistics</button></div>
 <section data-p="reg">
-<div class="card"><h3>📥 Cases waiting for a folder</h3><p class="m">BHIS codes raised without a folder yet. Tap one to register it.</p><div id="wait"></div></div>
+<div class="card"><h3>📥 Cases waiting for a folder</h3><p class="m">visit codes raised without a folder yet. Tap one to register it.</p><div id="wait"></div></div>
 <form class="card" id="f" autocomplete="off"><h3>🗄️ Register a patient folder</h3>
-<label>BHIS code *</label><div style="display:flex;gap:8px"><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.3rem"><button type="button" class="btn s" id="bhgo" style="margin-top:0">Find</button></div><div id="bhout"></div>
+<label>visit code *</label><div style="display:flex;gap:8px"><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.3rem"><button type="button" class="btn s" id="bhgo" style="margin-top:0">Find</button></div><div id="bhout"></div>
 <div class="g2"><div><label>Hospital folder number *</label><input name="fno" required maxlength="30" placeholder="e.g. MCH/2026/01458"></div><div><label>Shelf / location</label><input name="loc" maxlength="40" placeholder="Bay 3 · Shelf B"></div></div>
 <div class="g2"><div><label>Folder type</label><select name="ft"><option>New folder</option><option>Returning patient</option><option>Merged / re-opened</option></select></div><div><label>Diagnosis (coded)</label><input name="dx" maxlength="80" placeholder="e.g. Malaria · B54"></div></div>
 <label>Notes</label><input name="note" maxlength="200"><button class="btn" id="go">🗄️ Save folder</button></form>
@@ -28,8 +28,8 @@ const filed=()=>new Set(FOLD.map(f=>f.caseCode));
 function wait(){const s=filed(),l=CASES.filter(c=>!s.has(c.id)).slice(0,30);
  $('wait').innerHTML=l.length?l.map(c=>`<div class="item"><div class="cl" data-w="${esc(c.id)}"><b>${esc(c.patient)}</b><span class="m">${esc(c.id)} · BHIS ${esc(c.bhisNo)} · ${esc(c.visitType||'')} · ${when(c.createdAt)}</span></div><span class="pill p">No folder</span></div>`).join(''):'<div class="empty"><big>🎉</big>Every case has a folder</div>'}
 $('wait').onclick=e=>{const w=e.target.closest('[data-w]');if(w){$('bh').value=w.dataset.w;$('bhgo').click();$('f').scrollIntoView({behavior:'smooth'})}};
-$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No BHIS code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c)}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
-$('f').onsubmit=async e=>{e.preventDefault();if(!K)return toast('Find the BHIS code first','err');
+$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No visit code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c)}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
+$('f').onsubmit=async e=>{e.preventDefault();if(!K)return toast('Find the visit code first','err');
  if(filed().has(K.id))return toast('This case already has a folder','err');
  const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim();
  if(FOLD.some(x=>(x.folderNo||'').toLowerCase()===g('fno').toLowerCase()))return toast('That folder number is already registered','err');
@@ -66,4 +66,4 @@ function stat0(){
  $('sv').innerHTML=`<div class="item"><b>💊 Prescriptions dispensed</b><b>${SV.ph.filter(p=>p.status==='dispensed').length}</b></div><div class="item"><b>🧪 Lab results released</b><b>${SV.lab.filter(p=>p.status==='resulted').length}</b></div><div class="item"><b>🔪 Surgeries done</b><b>${SV.sur.filter(p=>p.status==='done').length}</b></div><div class="item"><b>🚩 Cases flagged by BHIS</b><b>${CASES.filter(c=>c.flagged).length}</b></div>`;
 }
 stats();
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

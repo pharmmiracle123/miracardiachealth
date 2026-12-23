@@ -4,7 +4,7 @@
 <div class="w main">
 <div class="card" id="me"><h3 id="hi">Care Flow</h3><p class="m" id="sub">Every patient visit travels with one BHIS code.</p></div>
 <div class="flow" id="flow"></div>
-<div class="card" style="margin-top:14px"><h3>How a visit flows</h3><div class="tl"><div><b>1 · BHIS desk</b><div class="m">Raises the BHIS code and fills the patient's details.</div></div><div><b>2 · Doctor</b><div class="m">Writes the prescription. Its code is attached to the patient's BHIS code.</div></div><div><b>3 · Pharmacy / Lab / Surgery</b><div class="m">Fill in their work and the cost. A payment code is raised.</div></div><div><b>4 · Accounts</b><div class="m">Sees the cost only, marks the code <b>Paid</b> or <b>Pending</b> — the unit sees it instantly.</div></div><div><b>5 · Records & BHIS</b><div class="m">Health Information files the folder; BHIS opens the folder and confirms the patient was well taken care of.</div></div></div></div><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
+<div class="card" style="margin-top:14px"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="hospital-plus.html">🏥 Hospital Plus: queue, claims, stock and more</a></div><div class="card" style="margin-top:14px"><h3>How a visit flows</h3><div class="tl"><div><b>1 · BHIS desk</b><div class="m">Raises the BHIS code and fills the patient's details.</div></div><div><b>2 · Doctor</b><div class="m">Writes the prescription. Its code is attached to the patient's BHIS code.</div></div><div><b>3 · Pharmacy / Lab / Surgery</b><div class="m">Fill in their work and the cost. A payment code is raised.</div></div><div><b>4 · Accounts</b><div class="m">Sees the cost only, marks the code <b>Paid</b> or <b>Pending</b> — the unit sees it instantly.</div></div><div><b>5 · Records & BHIS</b><div class="m">Health Information files the folder; BHIS opens the folder and confirms the patient was well taken care of.</div></div></div></div><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
 import {boot,$,esc,ROLE_LABEL} from './js/ops.js';
 const me=await boot({roles:['bhis','pharmacist','lab','surgeon','anaesthetist','accountant','him','doctor'],title:'Care Flow'});
@@ -19,4 +19,4 @@ const N=[
 $('hi').textContent='Hello, '+String(me.name||'').split(' ')[0]+' 👋';
 $('sub').textContent=(ROLE_LABEL[me.role]||me.role)+(me.hospitalName?' · '+me.hospitalName:'')+' — open your unit below.';
 $('flow').innerHTML=N.map(([ic,t,d,h,r])=>{const ok=me.isAdmin||r.includes(me.role);return `<a class="node ${ok?'':'lock'}" href="${ok?h:'#'}"><div class="ic">${ic}</div><div><b>${t}</b><small>${d}</small></div><span class="st">${ok?'Open →':'Not your unit'}</span></a>`}).join('');
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>

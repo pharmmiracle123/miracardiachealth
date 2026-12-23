@@ -4,7 +4,7 @@
 <div class="w main">
 <div class="tabs" id="tabs"><button data-t="new" class="on">➕ New request</button><button data-t="work">🧪 Worklist</button></div>
 <section data-p="new">
-<div class="card"><h3>① Patient (BHIS code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
+<div class="card"><h3>① Patient (visit code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
 <div class="card" id="c2" hidden><h3>② Tests and cost</h3><div class="chips" id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
 <table class="tbl"><thead><tr><th>Test</th><th style="width:96px">Cost ₦</th><th style="width:26px"></th></tr></thead><tbody id="rows"></tbody></table>
 <button class="btn s l" id="add" style="margin-top:8px">＋ Other test</button>
@@ -19,7 +19,7 @@ const COMMON=['Full blood count','Malaria parasite','Widal test','Urinalysis','R
 let K=null,rows=[];
 $('chips').innerHTML=COMMON.map(t=>`<button class="btn s l" data-t="${esc(t)}" style="margin:0">${esc(t)}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rows.push({name:b.dataset.t,price:''});draw()}};
-$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No BHIS code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('c2').hidden=false;if(!rows.length)draw()}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
+$('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No visit code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('c2').hidden=false;if(!rows.length)draw()}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
 function draw(){$('rows').innerHTML=rows.map((r,i)=>`<tr><td><input data-k="name" data-i="${i}" value="${esc(r.name)}"></td><td><input data-k="price" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(r.price)}" placeholder="0"></td><td><button class="btn s l" data-del="${i}" style="padding:6px 8px">✕</button></td></tr>`).join('');tot()}
 const tot=()=>{const t=rows.reduce((a,r)=>a+(Number(r.price)||0),0);$('tot').textContent=money(t);return t};
 $('rows').oninput=e=>{const i=e.target.dataset.i;if(i!=null){rows[i][e.target.dataset.k]=e.target.value;tot()}};
@@ -46,4 +46,4 @@ function drawW(){
 }
 $('list').onclick=async e=>{const b=e.target.closest('[data-rel]');if(!b)return;const id=b.dataset.rel,t=document.querySelector(`[data-r="${id}"]`).value.trim();if(!t)return toast('Type the result first','err');
  b.disabled=true;try{await updateDoc(doc(db,'labRecords',id),{status:'resulted',resultText:t,abnormal:document.querySelector(`[data-a="${id}"]`).checked,resultedBy:me.uid,resultedByName:me.name,resultedAt:serverTimestamp()});audit(me,'lab-result',id);toast('Result released','ok');confetti()}catch(err){toast('Could not release: '+(err.code==='permission-denied'?'payment not confirmed yet':err.message),'err');b.disabled=false}};
-</script></body></html>
+</script><script src="js/alerts.js"></script></body></html>
