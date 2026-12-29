@@ -1,5 +1,5 @@
 // Pharmacist Desk: raise a cost, wait for Accounts to mark it Paid, then dispense.
-import {esc,money,when,hid,toast,createWithCode,audit,watch,loadCase,ticket,caseBox,db,doc,setDoc,updateDoc,serverTimestamp} from './ops.js';
+import {esc,money,when,hid,toast,createWithCode,audit,watch,loadCase,ticket,caseBox,walkIn,db,doc,setDoc,updateDoc,serverTimestamp} from './ops.js?v=39';
 export function start(root, me, currentRx) {
   const H = hid(me); let kase = null, rows = [{name:'',qty:1,price:''}], REC = [], BILL = {}, seen = {};
   root.innerHTML = `<style>.tk{border:2px dashed var(--p);border-radius:14px;padding:14px;margin-top:12px;text-align:center}.tk .k{font:800 1.8rem ui-monospace,monospace}.toast2{position:fixed;left:12px;right:12px;bottom:20px;z-index:200;background:#0f172a;color:#fff;padding:12px;border-radius:12px;text-align:center}</style>
@@ -39,5 +39,6 @@ export function start(root, me, currentRx) {
     catch (err) { toast('Could not dispense: ' + (err.code||err.message)); b.disabled = false; } };
   watch('pharmacyRecords', H, (l) => { REC = l; list(); });
   watch('bills', H, (l) => { BILL = {}; l.forEach((b) => { BILL[b.id] = b; if (seen[b.id] && seen[b.id] !== 'paid' && b.status === 'paid') toast('💳 ' + b.id + ' is PAID, ready to dispense'); seen[b.id] = b.status; }); list(); });
+  const host = document.createElement('div'); q('who').after(host); walkIn(host, (k) => { kase = k; q('bh').value = ''; q('who').innerHTML = caseBox(k); });
   draw(); list();
 }

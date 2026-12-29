@@ -95,5 +95,18 @@ export async function loadCase(code) {
 export async function listBy(col, field, val, H) {
   try { const s = await getDocs(query(collection(db, col), where(field, '==', val), where('hospitalId', '==', H), limit(100))); return s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt)); } catch (e) { console.warn(col, e.code); return []; }
 }
-export const caseBox = (c) => c ? `<div class="note" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ <b>${esc(c.patient)}</b> · ${esc(c.age || '')} ${esc(c.sex || '')}<br>${esc(c.payer||'BHIS')} <b>${esc(c.bhisNo)}</b> · ${esc(c.visitType || '')} · case <b>${esc(c.code || c.id)}</b></div>` : '';
+export const caseBox = (c) => c && !c.id ? `<div class="note">✅ <b>${esc(c.patient)}</b> · ${esc(c.payer)} ${esc(c.bhisNo)}</div>` : c ? `<div class="note" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ <b>${esc(c.patient)}</b> · ${esc(c.age || '')} ${esc(c.sex || '')}<br>${esc(c.payer||'BHIS')} <b>${esc(c.bhisNo)}</b> · ${esc(c.visitType || '')} · case <b>${esc(c.code || c.id)}</b></div>` : '';
 export const isToday = (t) => { const d = new Date(ms(t)); const n = new Date(); return d.toDateString() === n.toDateString(); };
+
+/* Patient without a visit code: name only; insurance number optional. */
+export function walkIn(host, onPick) {
+  host.insertAdjacentHTML('beforeend', `<div style="margin-top:14px"><b>No visit code? Enter the patient here</b>
+  <label>Patient name</label><input class="wn" maxlength="80">
+  <label>Patient type</label><select class="wt"><option>Self-paying</option><option>BHIS</option><option>NHIS</option><option>NNPC</option><option>Other insurance</option></select>
+  <label>Insurance / enrollee code (optional)</label><input class="wc" maxlength="30">
+  <button type="button" class="btn wg">Use this patient</button></div>`);
+  const q = (c) => host.querySelector(c);
+  q('.wg').onclick = () => { const patient = q('.wn').value.trim(); if (!patient) return toast('Enter the patient name', 'err');
+    const k = { id: '', patient, payer: q('.wt').value, bhisNo: normCode(q('.wc').value) }; onPick(k);
+    toast(patient + ' selected (' + k.payer + ')', 'ok'); };
+}

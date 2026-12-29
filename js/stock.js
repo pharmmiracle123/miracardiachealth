@@ -1,6 +1,6 @@
 // Deducts dispensed medicines from stock (name must match; earliest unexpired batch first).
 import {increment} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import {db,doc,getDoc,getDocs,collection,query,where,updateDoc,toast} from './ops.js';
+import {db,doc,getDoc,getDocs,collection,query,where,updateDoc,toast} from './ops.js?v=39';
 export async function deductStock(billCode) {
   try {
     const r = (await getDoc(doc(db,'pharmacyRecords',billCode))).data();

@@ -1,5 +1,5 @@
 // Hospital Plus: one engine, ten modules.
-import {boot,$,esc,money,when,hid,toast,watch,audit,db,doc,collection,addDoc,updateDoc,serverTimestamp} from './ops.js';
+import {boot,$,esc,money,when,hid,toast,watch,audit,db,doc,collection,addDoc,updateDoc,serverTimestamp} from './ops.js?v=39';
 const day = () => new Date().toLocaleDateString('en-CA');
 const late = (d) => d && d < day();
 // field = [key, label, type or options]; "?" at the end of a label means optional
