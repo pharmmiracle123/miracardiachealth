@@ -29,7 +29,7 @@
 </section>
 <p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
-import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,listBy,tabs,statusPill,ticket,money,isToday,db,doc,getDoc,setDoc,updateDoc,serverTimestamp} from './js/ops.js';
+import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,listBy,tabs,statusPill,ticket,money,isToday,db,doc,getDoc,setDoc,updateDoc,serverTimestamp} from './js/ops.js?v=39';
 const me=await boot({roles:['bhis','doctor','him'],title:'the BHIS Desk'});
 const H=hid(me), canAct=me.role==='bhis'||me.isAdmin;
 tabs($('tabs'));

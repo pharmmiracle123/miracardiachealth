@@ -121,5 +121,5 @@ if(staff||adm){$('stf').style.display='block';$('cf').style.display='flex'}if(ad
 const doc_=role==='doctor'||adm,ph_=role==='pharmacist'||adm;
 if(doc_||ph_){$('rxpad').style.display='block';$('rxw').style.display=doc_?'inline-block':'none';$('rxo').style.display=ph_||role==='doctor'?'inline-block':'none';$('rxc').style.display='inline-block';
  const hn=(await getDoc(doc(db,'users',u.uid)).then(s=>s.exists()?s.data():{}).catch(()=>({}))).hospitalName;$('rxsub').textContent=adm?'Admin: you can open every hospital’s prescriptions.':'Only staff of '+(hn||'your hospital')+' can open your prescriptions.'}});
-</script><script src="js/pwa-install.js"></script>
+</script><script src="js/pwa-install.js?v=42"></script>
 <script src="js/alerts.js"></script></body></html>

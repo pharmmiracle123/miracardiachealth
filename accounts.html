@@ -9,7 +9,7 @@
 <section data-p="all" hidden><div class="card"><div class="tabs" id="flt" style="box-shadow:none;margin-bottom:8px"><button data-t="x" data-f="all" class="on">All</button><button data-t="x" data-f="pending">⏳ Pending</button><button data-t="x" data-f="paid">✓ Paid</button></div><div id="list"></div></div></section>
 <section data-p="sum" hidden><div class="card"><div class="kp" id="kp"></div></div><div class="card"><h3>Collected · last 7 days</h3><div class="bars" id="bars" style="margin-bottom:22px"></div></div><div class="card"><h3>By unit</h3><div id="dept"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
-import {boot,$,esc,when,ms,hid,toast,confetti,audit,watch,normCode,tabs,statusPill,money,isToday,db,doc,getDoc,updateDoc,serverTimestamp} from './js/ops.js';
+import {boot,$,esc,when,ms,hid,toast,confetti,audit,watch,normCode,tabs,statusPill,money,isToday,db,doc,getDoc,updateDoc,serverTimestamp} from './js/ops.js?v=39';
 const me=await boot({roles:['accountant'],title:'the Accounts unit'});const H=hid(me);tabs($('tabs'));
 const DN={pharmacy:'💊 Pharmacy',lab:'🧪 Laboratory',surgery:'🔪 Surgery'};
 let ALL=[],FLT='all';

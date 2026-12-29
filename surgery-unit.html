@@ -16,7 +16,7 @@
 </section>
 <section data-p="work" hidden><div class="card"><div class="kp" id="kp"></div></div><div class="card"><h3>🔪 Theatre list</h3><div id="list"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
-import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,updateDoc,serverTimestamp} from './js/ops.js';
+import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,updateDoc,serverTimestamp} from './js/ops.js?v=39';
 const me=await boot({roles:['surgeon','anaesthetist'],title:'the Surgery unit'});const H=hid(me);tabs($('tabs'));let K=null;
 $('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No visit code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('f').hidden=false}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
 $('f').onsubmit=async e=>{e.preventDefault();if(!K)return;const f=new FormData(e.target),g=k=>String(f.get(k)||'').trim(),cost=Number(g('cost'))||0;

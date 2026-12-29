@@ -4,7 +4,7 @@
 // Bump CACHE_VERSION whenever you change any cached file.
 // ============================================================
 
-const CACHE_VERSION = 'v37';
+const CACHE_VERSION = 'v42';
 const STATIC_CACHE = `mh-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `mh-runtime-${CACHE_VERSION}`;
 
@@ -148,6 +148,14 @@ self.addEventListener('fetch', (event) => {
       return;
     }
     // CSS, JS, icons, manifest: stale-while-revalidate
+    if (/\.(js|css)$/.test(url.pathname)) {
+      // Code must always match the pages: network first, saved copy only when offline
+      event.respondWith(fetch(request, { cache: 'no-cache' }).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(STATIC_CACHE).then((c) => c.put(request, copy)); }
+        return res;
+      }).catch(() => caches.match(request)));
+      return;
+    }
     event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
     return;
   }

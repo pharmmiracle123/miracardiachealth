@@ -4,26 +4,27 @@
 <div class="w main">
 <div class="tabs" id="tabs"><button data-t="new" class="on">➕ New dispensing</button><button data-t="queue">💳 Payment queue</button></div>
 <section data-p="new">
-<form class="card" id="rxf" autocomplete="off"><h3>① Prescription code</h3><p class="m">Type the code the patient got from the doctor — or skip it for a walk-in.</p>
-<input id="rx" class="code" maxlength="6" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Find prescription</button><button type="button" class="btn l" id="skip">Skip (no code)</button><a class="btn l" style="text-decoration:none" href="pharmacist-desk.html">🧮 Pharmacist Desk</a></div><div id="rxout"></div></form>
-<div class="card" id="c2" hidden><h3>② Attach to the patient's visit code</h3><p class="m">Ask the patient for the code raised at the registration desk (BH-…).</p>
+
+<div class="card" id="c2"><h3>② Patient (visit code optional)</h3>
 <input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
-<div class="card" id="c3" hidden><h3>③ Medicines and cost</h3><p class="m">Write each medicine, quantity and price. Accounts will only see the total.</p>
+<div class="card" id="c3"><h3>③ Medicines and cost</h3><p class="m">Write each medicine, quantity and price. Accounts will only see the total.</p>
 <table class="tbl"><thead><tr><th>Medicine</th><th style="width:62px">Qty</th><th style="width:96px">Price ₦</th><th style="width:26px"></th></tr></thead><tbody id="rows"></tbody></table>
 <button class="btn s l" id="add" style="margin-top:8px">＋ Add medicine</button>
 <div class="tot"><span>Total to pay</span><b id="tot">₦0</b></div>
 <button class="btn o" id="raise">🧾 Raise payment code</button><div id="tk"></div></div>
+<form class="card" id="rxf" autocomplete="off"><h3>Prescription code (optional)</h3><p class="m">Type the code the patient got from the doctor — or skip it for a walk-in.</p>
+<input id="rx" class="code" maxlength="6" placeholder="ABC234" autocapitalize="characters" spellcheck="false">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Find prescription</button><button type="button" class="btn l" id="skip">Skip (no code)</button><a class="btn l" style="text-decoration:none" href="pharmacist-desk.html">🧮 Pharmacist Desk</a></div><div id="rxout"></div></form>
 </section>
 <section data-p="queue" hidden>
 <div class="card"><div class="kp" id="kp"></div></div>
 <div class="card"><h3>💳 Payment queue</h3><p class="m">Status updates live when Accounts marks a code Paid. Medicines can be dispensed only after payment.</p><div id="list"></div></div>
 </section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
-import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,getDoc,setDoc,updateDoc,serverTimestamp} from './js/ops.js';
+import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,walkIn,db,doc,getDoc,setDoc,updateDoc,serverTimestamp} from './js/ops.js?v=39';
 const me=await boot({roles:['pharmacist'],title:'the Pharmacy unit'});
 const H=hid(me);tabs($('tabs'));
-const S={rx:'',kase:null,items:[{name:'',qty:1,price:''}]};
+var S={rx:'',kase:null,items:[{name:'',qty:1,price:''}]};
 
 /* ① prescription */
 $('rxf').onsubmit=async e=>{e.preventDefault();const code=normCode($('rx').value);
@@ -45,6 +46,8 @@ $('bhgo').onclick=async()=>{const code=normCode($('bh').value);if(!code)return t
   $('c3').hidden=false;draw();
  }catch(err){toast('Could not attach: '+(err.code||err.message),'err')}};
 
+walkIn($('bhout').parentElement,k=>{S.kase=k;$('bh').value='';$('bhout').innerHTML=caseBox(k)});
+
 /* ③ items */
 function draw(){
  $('rows').innerHTML=S.items.map((it,i)=>`<tr><td><input data-k="name" data-i="${i}" value="${esc(it.name)}" placeholder="Drug, strength"></td><td><input data-k="qty" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(it.qty)}"></td><td><input data-k="price" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(it.price)}" placeholder="0"></td><td><button class="btn s l" data-del="${i}" style="padding:6px 8px">✕</button></td></tr>`).join('');total()}
@@ -54,16 +57,18 @@ $('rows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.items.splic
 $('add').onclick=()=>{S.items.push({name:'',qty:1,price:''});draw()};
 $('raise').onclick=async()=>{
  const items=S.items.filter(i=>i.name.trim()).map(i=>({name:i.name.trim(),qty:Number(i.qty)||0,price:Number(i.price)||0}));
- if(!S.kase)return toast('Attach the visit code first','err');
+ if(!S.kase)return toast('Choose the patient first','err');
  if(!items.length||items.some(i=>i.qty<=0))return toast('Add at least one medicine with a quantity','err');
  const amount=items.reduce((a,i)=>a+i.qty*i.price,0);if(amount<=0)return toast('Enter the price of the medicines','err');
  $('raise').disabled=true;
  try{const k=S.kase;
   const id=await createWithCode('bills','PB',{dept:'pharmacy',amount,status:'pending',hospitalId:H,createdBy:me.uid,createdByName:me.name},
-   async bid=>{await setDoc(doc(db,'pharmacyRecords',bid),{billCode:bid,caseCode:k.id,bhisNo:k.bhisNo,patient:k.patient,rxCode:S.rx,items,total:amount,status:'awaiting-payment',hospitalId:H,createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()})});
+   async bid=>{await setDoc(doc(db,'pharmacyRecords',bid),{billCode:bid,caseCode:k.id,bhisNo:k.bhisNo||'',payer:k.payer||'BHIS',patient:k.patient,rxCode:S.rx,items,total:amount,status:'awaiting-payment',hospitalId:H,createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()})});
   audit(me,'pharmacy-bill',id);confetti();
   $('tk').innerHTML=ticket(id,'PAYMENT CODE',['Amount to pay: <b>'+money(amount)+'</b>','Take this code to the Accounts unit'])+'<button class="btn l" onclick="location.reload()">➕ Next patient</button>';
  }catch(err){toast('Could not raise the code: '+(err.code||err.message),'err');$('raise').disabled=false}};
+
+draw();
 
 /* queue (live) */
 let REC=[],BILL={},prev={};

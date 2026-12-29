@@ -4,8 +4,8 @@
 <div class="w main">
 <div class="tabs" id="tabs"><button data-t="new" class="on">➕ New request</button><button data-t="work">🧪 Worklist</button></div>
 <section data-p="new">
-<div class="card"><h3>① Patient (visit code)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
-<div class="card" id="c2" hidden><h3>② Tests and cost</h3><div class="chips" id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+<div class="card"><h3>① Patient (visit code optional)</h3><input id="bh" class="code" maxlength="8" placeholder="BH-7K2M9" style="font-size:1.4rem"><button class="btn" id="bhgo">Find patient</button><div id="bhout"></div></div>
+<div class="card" id="c2"><h3>② Tests and cost</h3><div class="chips" id="chips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
 <table class="tbl"><thead><tr><th>Test</th><th style="width:96px">Cost ₦</th><th style="width:26px"></th></tr></thead><tbody id="rows"></tbody></table>
 <button class="btn s l" id="add" style="margin-top:8px">＋ Other test</button>
 <label>Sample / clinical note</label><input id="note" maxlength="200" placeholder="e.g. fasting sample, suspected malaria">
@@ -13,12 +13,14 @@
 </section>
 <section data-p="work" hidden><div class="card"><div class="kp" id="kp"></div></div><div class="card"><h3>🧪 Worklist</h3><p class="m">Results can be released once Accounts marks the payment code Paid.</p><div id="list"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
-import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,db,doc,updateDoc,serverTimestamp} from './js/ops.js';
+import {boot,$,esc,when,ms,hid,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,ticket,money,isToday,caseBox,walkIn,db,doc,updateDoc,serverTimestamp} from './js/ops.js?v=39';
 const me=await boot({roles:['lab'],title:'the Laboratory'});const H=hid(me);tabs($('tabs'));
 const COMMON=['Full blood count','Malaria parasite','Widal test','Urinalysis','Random blood sugar','Genotype','Blood group','HIV screening','Hepatitis B (HBsAg)','Pregnancy test','Stool M/C/S','Lipid profile','Liver function','Kidney function','Packed cell volume'];
 let K=null,rows=[];
+let PR={};try{PR=JSON.parse(localStorage.getItem('mh_lab_prices'))||{}}catch(e){}
 $('chips').innerHTML=COMMON.map(t=>`<button class="btn s l" data-t="${esc(t)}" style="margin:0">${esc(t)}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rows.push({name:b.dataset.t,price:''});draw()}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-t]');if(b){if(!rows.some(r=>r.name===b.dataset.t))rows.push({name:b.dataset.t,price:PR[b.dataset.t]||''});draw()}};
+walkIn($('bhout').parentElement,k=>{K=k;$('bh').value='';$('bhout').innerHTML=caseBox(k);$('c2').hidden=false;if(!rows.length)draw()});
 $('bhgo').onclick=async()=>{try{const c=await loadCase($('bh').value);if(!c)return toast('No visit code like that in your hospital','err');K=c;$('bhout').innerHTML=caseBox(c);$('c2').hidden=false;if(!rows.length)draw()}catch(e){toast('Could not open: '+(e.code||e.message),'err')}};
 function draw(){$('rows').innerHTML=rows.map((r,i)=>`<tr><td><input data-k="name" data-i="${i}" value="${esc(r.name)}"></td><td><input data-k="price" data-i="${i}" type="number" inputmode="decimal" min="0" value="${esc(r.price)}" placeholder="0"></td><td><button class="btn s l" data-del="${i}" style="padding:6px 8px">✕</button></td></tr>`).join('');tot()}
 const tot=()=>{const t=rows.reduce((a,r)=>a+(Number(r.price)||0),0);$('tot').textContent=money(t);return t};
@@ -27,6 +29,7 @@ $('rows').onclick=e=>{const d=e.target.closest('[data-del]');if(d){rows.splice(+
 $('add').onclick=()=>{rows.push({name:'',price:''});draw()};
 $('raise').onclick=async()=>{const tests=rows.filter(r=>r.name.trim()).map(r=>({name:r.name.trim(),price:Number(r.price)||0}));
  if(!K)return toast('Find the patient first','err');if(!tests.length)return toast('Add at least one test','err');
+ tests.forEach(t=>{if(t.price>0)PR[t.name]=t.price});try{localStorage.setItem('mh_lab_prices',JSON.stringify(PR))}catch(e){}
  const amount=tests.reduce((a,t)=>a+t.price,0);if(amount<=0)return toast('Enter the cost of the tests','err');
  $('raise').disabled=true;
  try{const id=await createWithCode('bills','LB',{dept:'lab',amount,status:'pending',hospitalId:H,createdBy:me.uid,createdByName:me.name},

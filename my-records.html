@@ -2,7 +2,7 @@
 <meta name="theme-color" content="#0f766e"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-v2-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png"><link rel="stylesheet" href="css/ops.css"></head><body>
 <div class="top"><div class="w"><div class="bar"><a class="back" href="home.html" aria-label="Back">←</a><div><h1 id="title">📱 My results and bills</h1><small id="hosp"></small></div></div></div></div><div class="w main" id="root"><div class="card">Loading…</div></div><script type="module">import {auth,db,onAuthStateChanged,collection,query,where,getDocs} from './js/config.js';
 import {sendEmailVerification} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {esc,when,ms} from './js/ops.js';
+import {esc,when,ms} from './js/ops.js?v=39';
 const root=document.getElementById('root'),say=h=>root.innerHTML='<div class="card">'+h+'</div>';
 onAuthStateChanged(auth,async u=>{
  if(!u)return say('<a class="btn" href="Login.html?next=my-records.html">Sign in to see your records</a>');

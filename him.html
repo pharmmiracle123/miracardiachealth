@@ -19,7 +19,7 @@
 <div class="card"><h3>By visit type</h3><div id="vt"></div></div>
 <div class="card"><h3>Services delivered</h3><div id="sv"></div></div></section><p class="fine">Staff only · every action is logged · screen locks after 3 minutes idle</p></div>
 <script type="module">
-import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,isToday,caseBox,db,doc,updateDoc,serverTimestamp,arrayUnion,collection,query,where,getDocs,limit} from './js/ops.js';
+import {boot,$,esc,when,ms,hid,hname,toast,confetti,createWithCode,normCode,audit,watch,loadCase,tabs,statusPill,isToday,caseBox,db,doc,updateDoc,serverTimestamp,arrayUnion,collection,query,where,getDocs,limit} from './js/ops.js?v=39';
 const me=await boot({roles:['him'],title:'Health Information Management'});const H=hid(me);tabs($('tabs'),t=>{if(t==='stat')stats()});
 let CASES=[],FOLD=[],K=null;
 watch('bhisCases',H,l=>{CASES=l;wait();stat0()});
