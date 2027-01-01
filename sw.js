@@ -4,7 +4,7 @@
 // Bump CACHE_VERSION whenever you change any cached file.
 // ============================================================
 
-const CACHE_VERSION = 'v42';
+const CACHE_VERSION = 'v43';
 const STATIC_CACHE = `mh-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `mh-runtime-${CACHE_VERSION}`;
 
@@ -25,6 +25,8 @@ const PRECACHE = [
   'js/config.js',
   'js/app-extras.js',
   'images/hero-design.jpg',
+  'images/hero-doctor.jpg',
+  'js/hero.js',
   'js/pwa-install.js',
   'js/alerts.js',
   'js/desk-billing.js',
